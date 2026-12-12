@@ -15,6 +15,7 @@ namespace Lab
         float turnTime;
         Quaternion turnStart,turnEnd;
         public bool preserveAir;
+        [System.NonSerialized] public bool modal, inFlight;
         public void TurnGravity(Vector3 direction)
         {
             turnStart=body.rotation;
@@ -95,6 +96,7 @@ namespace Lab
 
         void Update()
         {
+            if(modal){move=Vector2.zero;jump=false;return;}
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!paused);
             if (paused) return;
             Vector2 look = input["Look"].ReadValue<Vector2>() * sensitivity;
@@ -109,6 +111,7 @@ namespace Lab
 
         void FixedUpdate()
         {
+            if(inFlight){body.AddForce(gravityDir*9.81f,ForceMode.Acceleration);return;}
             if (body.position.y < -10) { Respawn(); return; }
             Vector3 up = -gravityDir.normalized;
             if(turnTime>0)
