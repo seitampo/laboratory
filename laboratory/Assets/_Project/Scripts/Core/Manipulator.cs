@@ -11,6 +11,7 @@ namespace Lab
         public LabHUD hud;
         Rigidbody held;
         PlayerController player;
+        [System.NonSerialized] public bool scanning;
         public Rigidbody Held=>held;
         bool pushing, cancelled;
         const string Heavy = "Слишком тяжело: можно только толкать  ·  Удерживайте ЛКМ";
@@ -27,7 +28,7 @@ namespace Lab
         }
         string ReadInput(InputAction attack, InputAction use)
         {
-            bool click = attack.WasPressedThisFrame();
+            bool click = !scanning && attack.WasPressedThisFrame();
             if (!attack.IsPressed()) cancelled = false;
             if (Mouse.current?.rightButton.wasPressedThisFrame == true)
             {
