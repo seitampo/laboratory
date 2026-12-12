@@ -23,8 +23,8 @@ namespace Lab
                 Mathf.Abs(cube.body.linearVelocity.y) > .5f) return;
             cube.body.linearVelocity = Vector3.zero;
             docked = cube;
-            FindFirstObjectByType<IdleHint>()?.Progress();
-            FindFirstObjectByType<Observer>()?.Focus(transform);
+            FindAnyObjectByType<IdleHint>()?.Progress();
+            FindAnyObjectByType<Observer>()?.Focus(transform);
             cube.station = this;
             cube.body.isKinematic = true;
             cube.body.position = transform.position + Vector3.up * .065f;
