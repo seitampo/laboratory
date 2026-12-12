@@ -53,6 +53,9 @@ namespace Lab
             input = InputSystem.actions.FindActionMap("Player", true);
             input.Enable();
             SavePose(transform);
+            sensitivity=LabMenu.Sensitivity;
+            var template=Resources.Load<LabMenu>("PauseMenu");
+            if(template){menu=Instantiate(template);menu.player=this;}
             Pause(false);
         }
 
@@ -76,10 +79,12 @@ namespace Lab
             view.localRotation = Quaternion.identity;
         }
 
-        void Pause(bool value)
+        public LabMenu menu;
+        public void Pause(bool value)
         {
             paused = value;
-            hand.hud.pause.transform.parent.gameObject.SetActive(value);
+            hand.hud.pause.transform.parent.gameObject.SetActive(false);
+            if(menu){if(value)menu.Show(0);else menu.panel.SetActive(false);}
             Time.timeScale = value ? 0 : 1;
             Cursor.lockState = value ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = value;

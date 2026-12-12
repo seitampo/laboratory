@@ -24,9 +24,9 @@ namespace Lab
         System.Collections.IEnumerator Start(){
             Narrator.Say("enter");writing.SetActive(false);
             yield return new WaitForSeconds(2.2f);
-            lamps=FindObjectsByType<Light>(FindObjectsSortMode.None);powers=new float[lamps.Length];
+            lamps=FindObjectsByType<Light>();powers=new float[lamps.Length];
             for(int i=0;i<lamps.Length;i++){powers[i]=lamps[i].intensity;lamps[i].enabled=false;}
-            surfaces=FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            surfaces=FindObjectsByType<Renderer>();
             original=new Material[surfaces.Length][];
             for(int i=0;i<surfaces.Length;i++){
                 var r=surfaces[i];

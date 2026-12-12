@@ -145,3 +145,5 @@ Thumbs.db
 
 # Blender backups
 *.blend1
+
+/Builds/
