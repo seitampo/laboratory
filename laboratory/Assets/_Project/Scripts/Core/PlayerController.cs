@@ -40,10 +40,12 @@ namespace Lab
             pitch = Mathf.Clamp(pitch - delta.y, -85, 85);
             view.localRotation = Quaternion.Euler(pitch,0,0);
         }
+        SurfaceDetector surface;
         bool jump, sprint, paused;
 
         void Awake()
         {
+            surface=GetComponent<SurfaceDetector>();
             body = GetComponent<Rigidbody>();
             body.freezeRotation = true;
             body.useGravity = false;
@@ -122,6 +124,7 @@ namespace Lab
             Quaternion aim = Quaternion.LookRotation(Vector3.ProjectOnPlane(forward,up),up);
             body.MoveRotation(aim);
             Vector3 walk = aim * new Vector3(move.x,0,move.y) * (sprint ? 7 : 4.5f);
+            if(surface && body.linearVelocity.y < -surface.maxFall)body.linearVelocity=new(body.linearVelocity.x,-surface.maxFall,body.linearVelocity.z);
             if (climbing)
             {
                 body.linearVelocity = transform.right * move.x * 3 + up * move.y * 3;
@@ -134,6 +137,7 @@ namespace Lab
                     && Vector3.Dot(floor.normal,up) > .63f;
                 if (grounded && vertical < 3.3f)
                 {
+                    if(surface && surface.OnIce(body.position))walk=Vector3.MoveTowards(Vector3.ProjectOnPlane(body.linearVelocity,up),walk,Time.fixedDeltaTime);
                     var slope = Vector3.ProjectOnPlane(walk, floor.normal);
                     body.linearVelocity = slope.normalized * walk.magnitude +
                         (jump ? up * Mathf.Sqrt(2 * 9.81f * 1.2f) : -floor.normal * .6f);
