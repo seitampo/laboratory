@@ -11,6 +11,7 @@ namespace Lab
         public LabHUD hud;
         Rigidbody held;
         PlayerController player;
+        public Rigidbody Held=>held;
         bool pushing, cancelled;
         const string Heavy = "Слишком тяжело: можно только толкать  ·  Удерживайте ЛКМ";
         void Awake() => player = GetComponentInParent<PlayerController>();
