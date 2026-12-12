@@ -142,3 +142,6 @@ crashlytics-build.properties
 Thumbs.db
 .vscode/
 .idea/
+
+# Blender backups
+*.blend1
