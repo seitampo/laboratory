@@ -11,13 +11,20 @@ namespace Lab
         public Manipulator hand;
         public bool climbing;
         public float ladderTop;
+        public float sensitivity = .12f;
         public ScreenFader fader;
         Rigidbody body;
         InputActionMap input;
         Vector2 move;
         Vector3 spawn;
         Quaternion facing;
-        float pitch, shake;
+        float pitch, shake, pendingYaw;
+        public void Look(Vector2 delta)
+        {
+            pendingYaw += delta.x;
+            pitch = Mathf.Clamp(pitch - delta.y, -85, 85);
+            view.localRotation = Quaternion.Euler(pitch,0,0);
+        }
         bool jump, sprint, paused;
 
         void Awake()
@@ -44,7 +51,9 @@ namespace Lab
             body.linearVelocity = Vector3.zero;
             body.position = spawn;
             body.rotation = facing;
-            pitch = 0;
+            gravityDir = -(facing * Vector3.up);
+            pitch = pendingYaw = 0;
+            view.localRotation = Quaternion.identity;
         }
 
         void Pause(bool value)
@@ -68,40 +77,44 @@ namespace Lab
         {
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!paused);
             if (paused) return;
-            Vector2 look = input["Look"].ReadValue<Vector2>() * .1f;
-            transform.Rotate(0, look.x, 0);
-            pitch = Mathf.Clamp(pitch - look.y, -85, 85);
-            view.localRotation = Quaternion.Euler(pitch, 0, 0);
+            Vector2 look = input["Look"].ReadValue<Vector2>() * sensitivity;
+            Look(look);
             shake = Mathf.Max(0, shake - Time.deltaTime);
             view.localPosition = Vector3.up * 1.65f + Random.insideUnitSphere * (shake * .16f);
             move = input["Move"].ReadValue<Vector2>();
             sprint = input["Sprint"].IsPressed();
             jump |= input["Jump"].WasPressedThisFrame();
-            hand.Aim(input["Attack"].WasPressedThisFrame(), input["Interact"]);
+            hand.Aim(input["Attack"], input["Interact"]);
         }
 
         void FixedUpdate()
         {
-            Vector3 up = -gravityDir;
-            Vector3 walk = (transform.right * move.x + transform.forward * move.y) * (sprint ? 7 : 4.5f);
+            if (body.position.y < -10) { Respawn(); return; }
+            Vector3 up = -gravityDir.normalized;
+            Quaternion aligned = Quaternion.FromToRotation(body.rotation * Vector3.up, up) * body.rotation;
+            Vector3 forward = Quaternion.AngleAxis(pendingYaw, up) * (aligned * Vector3.forward);
+            pendingYaw = 0;
+            Quaternion aim = Quaternion.LookRotation(Vector3.ProjectOnPlane(forward,up),up);
+            body.MoveRotation(aim);
+            Vector3 walk = aim * new Vector3(move.x,0,move.y) * (sprint ? 7 : 4.5f);
             if (climbing)
             {
                 body.linearVelocity = transform.right * move.x * 3 + up * move.y * 3;
-                if (body.position.y >= ladderTop && move.y > 0)
-                {
-                    body.position += Vector3.forward * 1.7f;
-                    body.linearVelocity = Vector3.zero;
-                    climbing = false;
-                }
             }
             else
             {
                 float vertical = Vector3.Dot(body.linearVelocity, up);
-                if (jump && Physics.SphereCast(body.position + up * .37f, .32f, gravityDir,
-                    out _, .12f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                    vertical = Mathf.Sqrt(2 * 9.81f * 1.2f);
-                body.linearVelocity = Vector3.ProjectOnPlane(walk, up) + up * vertical;
-                body.AddForce(gravityDir * 9.81f, ForceMode.Acceleration);
+                bool grounded = Physics.SphereCast(body.position + up * .43f, .29f, -up,
+                    out var floor, .255f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    && Vector3.Dot(floor.normal,up) > .63f;
+                if (grounded && vertical < 3.3f)
+                {
+                    var slope = Vector3.ProjectOnPlane(walk, floor.normal);
+                    body.linearVelocity = slope.normalized * walk.magnitude +
+                        (jump ? up * Mathf.Sqrt(2 * 9.81f * 1.2f) : -floor.normal * .6f);
+                }
+                else body.linearVelocity = Vector3.ProjectOnPlane(walk, up) + up * vertical;
+                body.AddForce(-up * 9.81f, ForceMode.Acceleration);
             }
             jump = false;
         }
@@ -123,4 +136,3 @@ namespace Lab
         }
     }
 }
-

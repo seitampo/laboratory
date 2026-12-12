@@ -11,6 +11,18 @@ namespace Lab
         public FillStation station;
         Vector3 fullScale;
         int visibleFrame;
+        Vector3 start;
+        Quaternion orientation;
+        void Start() { start = body.position; orientation = body.rotation; }
+        void FixedUpdate()
+        {
+            if (body.position.y >= -10) return;
+            if (station) station.Release();
+            body.position = start;
+            body.rotation = orientation;
+            body.linearVelocity = body.angularVelocity = Vector3.zero;
+            SetFill(0);
+        }
 
         void Awake()
         {
@@ -24,7 +36,8 @@ namespace Lab
             fill = Mathf.Clamp01(value);
             body.mass = 20 + 1000 * fill;
             water.localScale = Vector3.Scale(fullScale, new Vector3(1,fill,1));
-            label.text = $"m = {body.mass:F0} kg";
+            water.gameObject.SetActive(fill > 0);
+            label.text = $"m = {body.mass:F0} кг";
         }
 
         public void ShowMass(Transform camera)
@@ -34,12 +47,12 @@ namespace Lab
         }
 
         void LateUpdate() => label.gameObject.SetActive(visibleFrame == Time.frameCount);
-        public override string Hint => station ? "Отсоединить" : fill > .06f && transform.position.y < .2f ? "Слить воду" : "";
+        public override string Hint => station ? "Разблокировать куб" : fill > 0 && Mathf.Abs(transform.position.y) < .25f ? "Слить воду" : "";
         public override void Use(bool pressed)
         {
             if (!pressed) return;
             if (station) station.Release();
-            else if (transform.position.y < .2f) SetFill(0);
+            else if (Mathf.Abs(transform.position.y) < .25f) SetFill(0);
         }
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 
 namespace Lab
@@ -7,99 +8,93 @@ namespace Lab
     {
         public Transform emitter;
         public LineRenderer beam;
+        public Text hint;
         Rigidbody held;
-        Grabbable grab;
         PlayerController player;
-
+        bool pushing, cancelled;
+        const string Heavy = "Слишком тяжело: можно только толкать  ·  Удерживайте ЛКМ";
         void Awake() => player = GetComponentInParent<PlayerController>();
-        string hint;
-
         public void Drop()
         {
             held = null;
-            beam.enabled = false;
+            beam.enabled = pushing = false;
         }
-
-        public void Aim(bool click, InputAction use)
+        public void Aim(InputAction attack, InputAction use)
         {
-            hint = "";
-            bool hit = Physics.Raycast(transform.position, transform.forward, out var info, 4,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            if (hit && info.rigidbody && info.rigidbody.TryGetComponent<WaterCube>(out var cube))
-                cube.ShowMass(transform);
-            if (held && held.isKinematic) Drop();
+            hint.text = ReadInput(attack,use);
+            hint.transform.parent.gameObject.SetActive(hint.text.Length > 0);
+        }
+        string ReadInput(InputAction attack, InputAction use)
+        {
+            bool click = attack.WasPressedThisFrame();
+            if (!attack.IsPressed()) cancelled = false;
+            if (Mouse.current?.rightButton.wasPressedThisFrame == true)
+            {
+                cancelled = true;
+                Drop();
+                return "";
+            }
+            if (held && (held.isKinematic || (pushing && !attack.IsPressed()))) Drop();
             if (held)
             {
-                if (click || Mouse.current?.rightButton.wasPressedThisFrame == true) Drop();
-                else if (use.WasPressedThisFrame())
+                if (pushing) return Heavy;
+                if (click || use.WasPressedThisFrame())
                 {
-                    if (held.mass <= grab.maxLiftMass)
-                        held.AddForce(transform.forward * 8, ForceMode.Impulse);
+                    if (!click) held.AddForce(transform.forward * 5, ForceMode.VelocityChange);
                     Drop();
+                    return "";
                 }
-                return;
+                return "ЛКМ / ПКМ — отпустить   ·   E — бросить";
             }
-            if (!hit) return;
-            if (click && info.rigidbody && !info.rigidbody.isKinematic &&
-                info.rigidbody.TryGetComponent(out grab))
+            if (!Physics.Raycast(transform.position,transform.forward,out var hit,4,
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) return "";
+            var body = hit.rigidbody;
+            if (body && body.TryGetComponent<WaterCube>(out var cube)) cube.ShowMass(transform);
+            string message = "";
+            var target = hit.collider.GetComponentInParent<Interactable>();
+            if (target && hit.distance <= 3 && !string.IsNullOrEmpty(target.Hint))
             {
-                held = info.rigidbody;
+                message = "[E] " + target.Hint;
+                if (use.IsPressed()) { target.Use(use.WasPressedThisFrame()); return message; }
+            }
+            if (!body || body.isKinematic || !body.TryGetComponent<Grabbable>(out var grab)) return message;
+            bool heavy = body.mass > grab.maxLiftMass;
+            if (!cancelled && (heavy ? attack.IsPressed() : click))
+            {
+                held = body;
+                pushing = heavy;
                 beam.enabled = true;
-                return;
             }
-            var target = info.collider.GetComponentInParent<Interactable>();
-            if (target && info.distance <= 3 && !string.IsNullOrEmpty(target.Hint))
-            {
-                hint = "[E] " + target.Hint;
-                if (use.IsPressed()) target.Use(use.WasPressedThisFrame());
-            }
+            return (heavy ? Heavy : "ЛКМ — взять") + (message.Length > 0 ? "    " + message : "");
         }
-
         void FixedUpdate()
         {
             if (!held || held.isKinematic) return;
-            Vector3 target = transform.position + transform.forward * 2.2f;
-            if (held.mass > grab.maxLiftMass)
+            Vector3 offset = held.worldCenterOfMass - transform.position;
+            if (offset.sqrMagnitude > 25) { Drop(); return; }
+            var up = -player.gravityDir.normalized;
+            if (pushing)
             {
-                target = transform.position + Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized * 2.2f;
-                target.y = held.worldCenterOfMass.y;
+                float vertical = Vector3.Dot(held.linearVelocity,up);
+                if (vertical < -1.3f) { Drop(); return; }
+                held.linearVelocity = Vector3.ProjectOnPlane(transform.forward,up).normalized * 1.75f + up * vertical;
+                return;
             }
-            else if (player.climbing)
-            {
-                // Bring the load around the lip before moving it over the deck.
-                target = transform.position + Vector3.right * 1.1f + Vector3.up * .6f;
-                if (held.worldCenterOfMass.y > player.ladderTop + .65f)
-                    target = transform.position + Vector3.up * .65f + Vector3.forward * 2;
-            }
-            Vector3 delta = target - held.worldCenterOfMass;
-            if (delta.magnitude > 4.5f) { Drop(); return; }
-            if (held.mass > grab.maxLiftMass)
-            {
-                if (held.linearVelocity.y < -.4f || Mathf.Abs(transform.position.y - held.position.y) > 3) { Drop(); return; }
-                var planar = Vector3.ProjectOnPlane(delta, Vector3.up);
-                var speed = Vector3.ClampMagnitude(planar * 4, 1.35f / (1 + held.mass / 1000));
-                held.linearVelocity = speed + Vector3.up * held.linearVelocity.y;
-            }
-            else
-            {
-                var speed = Vector3.ClampMagnitude(delta * 11, 10);
-                held.linearVelocity = Vector3.Lerp(held.linearVelocity, speed, 450 * Time.fixedDeltaTime / held.mass);
-            }
+            Vector3 carry = transform.forward * 2.05f;
+            // Keep the lower front edge clear of the incline during ascent.
+            if (Physics.Raycast(transform.position + carry + up, -up, out var ground, 3,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                !ground.rigidbody && Vector3.Dot(ground.normal,up) > .65f &&
+                Vector3.Dot(ground.normal,up) < .98f)
+                carry += up * Mathf.Max(0, 2.02f-ground.distance);
+            Vector3 delta = carry - offset;
+            held.linearVelocity = Vector3.ClampMagnitude(delta * 12,10);
         }
-
         void LateUpdate()
         {
-            if (!held) { Drop(); return; }
-            beam.SetPosition(0, emitter.position);
-            beam.SetPosition(1, held.worldCenterOfMass);
-        }
-
-        void OnGUI()
-        {
-            if (Time.timeScale == 0) return;
-            float x = Screen.width * .5f, y = Screen.height * .5f;
-            GUI.DrawTexture(new Rect(x-2,y-2,4,4), Texture2D.whiteTexture);
-            if (hint != "") GUI.Box(new Rect(x-105,y+22,210,26),hint);
+            if (!held || held.isKinematic) { Drop(); return; }
+            beam.SetPosition(0,emitter.position);
+            beam.SetPosition(1,held.worldCenterOfMass);
         }
     }
 }

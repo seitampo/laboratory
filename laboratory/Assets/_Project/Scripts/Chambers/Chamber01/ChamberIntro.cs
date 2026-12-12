@@ -10,14 +10,14 @@ namespace Lab
 
         void Start()
         {
-            voice.Say("start","Доброе утро. Начнём урок.");
+            voice.Say("start","");
             Invoke(nameof(Hint),60);
         }
 
         void Hint()
         {
             if (slab.gameObject.activeSelf)
-                voice.Say("hint","Масса зависит от объёма воды. Энергия — от массы и высоты.");
+                voice.Say("hint","");
         }
 
         void Update()
