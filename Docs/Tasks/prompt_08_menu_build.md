@@ -3,10 +3,10 @@
 ```
 Задача: главное меню, настройки, пауза и сборка Windows. Ветка: menu-build.
 
-1. Сцена Assets/_Project/Scenes/MainMenu.unity (index 0 в Build Settings): фон — вид на лабораторию (можно загрузить Chamber01 как фон или собрать маленький кусок из Kit) с медленно летящей камерой; логотип «Laboratory Δ» (если есть Assets/_Project/Art/UI/Logo.png — используй, иначе TMP-текст). Кнопки: Начать (Chamber01, сброс прогресса), Продолжить (PlayerPrefs lastChamber; неактивна, если нет), Настройки, Выход.
-2. Настройки (общая панель, доступна из меню и паузы): громкость Music/SFX/Voice (AudioMixer Assets/_Project/Audio/Main.mixer, если его нет — создай), чувствительность мыши (PlayerController.sensitivity), субтитры вкл/выкл, полноэкранный режим, разрешение. Всё сохраняется в PlayerPrefs и применяется при запуске.
+1. Сцена Assets/_Project/Scenes/MainMenu.unity (index 0 в Build Settings): фон — вид на лабораторию (можно загрузить Chamber01 как фон или собрать маленький кусок из Kit) с медленно летящей камерой; логотип «Laboratory Δ» (если есть Assets/_Project/Art/UI/Logo.png — используй, иначе TMP-текст). Кнопки: Начать (Chamber01, сброс прогресса), Продолжить (PlayerPrefs lastChamber; неактивна, если нет), Выбор камеры (список камер из Build Settings; открыты пройденные + следующая, в Editor/Development все), Настройки, Выход. В паузе добавь «Пропустить камеру» (LevelLoader.LoadNext()).
+2. Настройки (общая панель, доступна из меню и паузы): громкость Music/SFX/Voice (пустой AudioMixer Assets/_Project/Audio/Main.mixer с группами Music, SFX, Voice — звуков пока нет), чувствительность мыши (PlayerController.sensitivity), полноэкранный режим, разрешение. Всё сохраняется в PlayerPrefs и применяется при запуске.
 3. Пауза по Esc (замени OnGUI в PlayerController на uGUI): Продолжить, Начать камеру заново, Настройки, В меню. Курсор освобождается.
-4. Единый стиль UI: моноширинный шрифт (TMP, если доступен), белый текст, голубые акценты, тёмные полупрозрачные плашки. Прицел — точка.
+4. Единый стиль UI из промпта 0b: шрифты Exo 2 и JetBrains Mono (TMP), палитра LabPalette, графитовые плашки с тонкой голубой рамкой, сдержанная анимация наведения. Прицел — из HUD.prefab.
 5. Сборка: Player Settings — Company «NIS GameJam», Product «Laboratory Δ», иконка (если есть Logo.png), Default Fullscreen, 1920×1080, Color Space Linear, IL2CPP или Mono (что собирается без ошибок). Сделай editor-меню Lab/Build Windows, которое собирает в C:\Users\asana\Documents\GameJam\Builds\LaboratoryDelta\LaboratoryDelta.exe и затем пакует папку в Builds\LaboratoryDelta_Windows.zip. Папку Builds добавь в .gitignore.
 6. Запусти сборку, убедись, что она завершилась без ошибок, и что в сборке есть все сцены по порядку.
 
