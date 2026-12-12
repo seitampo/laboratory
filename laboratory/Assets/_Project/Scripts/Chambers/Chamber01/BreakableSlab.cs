@@ -24,7 +24,7 @@ namespace Lab
                 return;
             }
 
-            player.Shake();
+            Sfx.Play("slab"); player.Shake();
             dust.Play();
             voice.Say("break","");
             gameObject.SetActive(false);

@@ -6,7 +6,7 @@ namespace Lab
     {
         public Rigidbody body;
         public Transform water;
-        public TextMesh label;
+        public TMPro.TMP_Text label;
         [Range(0,1)] public float fill;
         public FillStation station;
         Vector3 fullScale;

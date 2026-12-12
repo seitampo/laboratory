@@ -1,3 +1,4 @@
+using TMPro;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace Lab.Editor
 {
-    public sealed class Chamber01Builder
+    public sealed partial class Chamber01Builder
     {
         const string Root = "Assets/_Project/";
         const string Path = Root+"Scenes/Chamber01.unity";
@@ -18,7 +19,6 @@ namespace Lab.Editor
         readonly HashSet<string> inspected = new();
         Transform room;
         PhysicsMaterial slide;
-        Font Font => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         Material Mat(string name, string hex, float metal=0, float glow=0)
         {
             string path = Root+"Materials/M_"+name+".mat";
@@ -53,11 +53,11 @@ namespace Lab.Editor
         }
         void Materials()
         {
-            Mat("WallPanel","E4EBF0"); Mat("Dark","293544",.46f); Mat("Floor","8796A4",.22f);
-            Mat("Steel","566572",.66f); Mat("CyanGlow","36EAFF",0,2.5f);
+            Mat("WallPanel","E8ECEF"); Mat("Dark","293544",.46f); Mat("Floor","8796A4",.22f);
+            Mat("Steel","566572",.66f); Mat("CyanGlow","3FD8FF",0,3);
             Mat("Lamp","D9F6FF",0,2.1f); Mat("Glass","69C3D52B");
-            Mat("Orange","FF9D20",0,.35f); Mat("Red","FF352B",0,2);
-            Mat("Green","48FA81",0,2); Mat("Water","00AEDD",0,.65f);
+            Mat("Orange","FF8A1F",0,.35f); Mat("Red","FF3B3B",0,2);
+            Mat("Green","3DFF8A",0,2); Mat("Water","00AEDD",0,.65f);
             Mat("Ink","101923"); Mat("Slab","BCC2C3");
             string path=Root+"Materials/ChamberSlide.physicMaterial";
             slide=AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(path);
@@ -126,14 +126,17 @@ namespace Lab.Editor
             if (!solid) Object.DestroyImmediate(g.GetComponent<BoxCollider>());
             return g;
         }
-        TextMesh Label(Transform parent,string s,Vector3 p,float height,Color color,float yaw=0)
+        TMP_Text Label(Transform parent,string s,Vector3 p,float height,Color color,float yaw=0)
         {
-            var g=Obj("Label "+s,parent,p);
-            g.transform.localRotation=Quaternion.Euler(0,yaw,0);
-            var t=g.AddComponent<TextMesh>();
-            t.font=Font;t.fontSize=96;t.characterSize=height/7;
-            t.alignment=TextAlignment.Center;t.anchor=TextAnchor.MiddleCenter;t.color=color;t.text=s;
-            g.GetComponent<Renderer>().sharedMaterial=t.font.material;
+            var t=new GameObject("Label "+s,typeof(TextMeshPro)).GetComponent<TextMeshPro>();
+            t.transform.SetParent(parent,false);
+            t.transform.localPosition=p;
+            t.transform.localRotation=Quaternion.Euler(0,yaw,0);
+            t.font=s.Contains("=")||s.Contains("≥")||s=="01"?mono:bold;
+            t.fontSize=10;t.rectTransform.sizeDelta=new(34,2);
+            t.textWrappingMode=TextWrappingModes.NoWrap;
+            t.alignment=TextAlignmentOptions.Center;t.color=color;t.text=s;
+            t.transform.localScale=Vector3.one*height*1.5f;
             return t;
         }
         GameObject Save(GameObject g)
@@ -158,16 +161,6 @@ namespace Lab.Editor
             r.anchorMin=r.anchorMax=new Vector2(.5f,y);
             r.sizeDelta=size;
             return r;
-        }
-        Text Caption(Transform parent,string n,float y,float width)
-        {
-            var panel=Rect(n,parent,new(width,58),y);
-            panel.gameObject.AddComponent<Image>().color=new Color(.016f,.035f,.06f,.86f);
-            var t=Rect("Text",panel,new(width-24,56),.5f).gameObject.AddComponent<Text>();
-            t.font=Font;t.fontSize=23;t.alignment=TextAnchor.MiddleCenter;
-            t.resizeTextForBestFit=true;t.resizeTextMinSize=16;t.resizeTextMaxSize=23;
-            panel.gameObject.SetActive(false);
-            return t;
         }
         GameObject Player()
         {
@@ -194,15 +187,7 @@ namespace Lab.Editor
             hand.beam=c.AddComponent<LineRenderer>();
             hand.beam.positionCount=2;hand.beam.widthMultiplier=.012f;
             hand.beam.sharedMaterial=palette["CyanGlow"];hand.beam.enabled=false;
-            var hud=Rect("HUD",g.transform,Vector2.zero,.5f);
-            hud.gameObject.AddComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
-            var scaler=hud.gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution=new(1600,900);scaler.matchWidthOrHeight=.5f;
-            Rect("Reticle",hud,new(7,7),.5f).gameObject.AddComponent<Image>().color=Color.black;
-            Rect("Dot",hud,new(4,4),.5f).gameObject.AddComponent<Image>();
-            hand.hint=Caption(hud,"Interaction",.19f,840);
-            g.AddComponent<AIVoice>().subtitle=Caption(hud,"Subtitles",.09f,1080);
+            SetupHud(g,pc);
             return Save(g);
         }
 
@@ -253,8 +238,9 @@ namespace Lab.Editor
             extension.transform.localScale=new(.16f,.57f,.16f);
             extension.GetComponent<Renderer>().sharedMaterial=palette["Steel"];
             Object.DestroyImmediate(extension.GetComponent<Collider>());
-            s.gauge=Label(g.transform,"Установите куб",new(.93f,1.53f,0),.085f,Color.white,180);
-            Box("Station display",Vector3.forward*.012f,new(1.28f,.25f,.018f),"Ink",s.gauge.transform);
+            s.gauge=Label(g.transform,"Установите куб",new(.93f,1.53f,0),.074f,Color.white,180);
+            Box("Station display",Vector3.forward*.1f,new(10.5f,2,.15f),"Ink",s.gauge.transform);
+            s.spray=Fx("Splash",g.transform,new(0,1.14f,0));
             return Save(g);
         }
         GameObject Entry()
@@ -349,8 +335,9 @@ namespace Lab.Editor
             Collider(exit,new(2,1.42f,2),default,true);
             exit.AddComponent<LevelExit>();
             Box("Lesson header",new(0,6.78f,6.87f),new(9.2f,1.38f,.06f),"Dark",room);
+            Box("Header light",new(0,6.13f,6.82f),new(9.15f,.025f,.018f),"CyanGlow",room);
             Label(room,"01",new(-3.5f,6.79f,6.81f),.88f,Color.white);
-            Label(room,"m = ρ · V     /     E = m · g · h",new(.98f,6.78f,6.8f),.344f,Color.white);
+            Label(room,"m=ρ·V  /  E=m·g·h",new(.98f,6.78f,6.8f),.365f,Color.white);
             Box("Threshold",new(4.85f,2.05f,2),new(.06f,.94f,3.55f),"Dark",room);
             Label(room,"E ≥ 18 кДж",new(4.8f,2.05f,2),.38f,new Color(1,.68f,.15f),90);
             for(int i=0;i<9;i++)
@@ -425,12 +412,14 @@ namespace Lab.Editor
                 foreach(var part in Kit("HangingLamp",new(x,9,z)).GetComponentsInChildren<Transform>())
                     part.gameObject.isStatic=true;
                 var lamp=Obj("Cool light",null,new(x,7.57f,z)).AddComponent<Light>();
-                lamp.type=LightType.Point;lamp.range=13;lamp.intensity=26;
+                lamp.type=LightType.Point;lamp.range=13;lamp.intensity=x==2&&z==-3?6:24;
                 lamp.color=new Color(.83f,.93f,1);
+                if(x==-2&&z==-3)lamp.gameObject.AddComponent<FlickerLight>().lamp=lamp;
+                Fx("Dust",room,lamp.transform.position);
             }
             var vol=new GameObject("Global Volume").AddComponent<Volume>();
             vol.isGlobal=true;
-            string path=Root+"Materials/Chamber01Volume.asset";
+            string path=Root+"Settings/LabVolume.asset";
             var profile=AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
             if (!profile)
             {
@@ -444,8 +433,9 @@ namespace Lab.Editor
                 AssetDatabase.AddObjectToAsset(effect,profile);
                 return effect;
             }
-            var bloom=Effect<Bloom>();bloom.intensity.Override(.6f);bloom.threshold.Override(1);
-            Effect<Vignette>().intensity.Override(.17f);
+            var bloom=Effect<Bloom>();bloom.intensity.Override(.5f);bloom.threshold.Override(1.1f);
+            Effect<FilmGrain>().intensity.Override(.12f);Effect<WhiteBalance>().temperature.Override(-6);
+            Effect<Vignette>().intensity.Override(.22f);
             Effect<Tonemapping>().mode.Override(TonemappingMode.ACES);
             vol.sharedProfile=profile;
             foreach(var effect in profile.components) EditorUtility.SetDirty(effect);
@@ -466,13 +456,16 @@ namespace Lab.Editor
                 if(!AssetDatabase.IsValidFolder(Root+n))AssetDatabase.CreateFolder("Assets/_Project",n);
             inspected.Clear();
             Materials();
+            Style();
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             try
             {
+                BuildLibrary();
                 Architecture();
                 Lighting();
-                var player=Place(Player(),new(-1.05f,.045f,-5.96f)).GetComponent<PlayerController>();
+                var player=Place(Player(),new(-.84f,.045f,-5.96f)).GetComponent<PlayerController>();
+                Dress(player,1,"МАССА И ВЫСОТА","Поставьте куб на станцию наверху. Наполните его и столкните на плиту.");
                 var voice=player.GetComponent<AIVoice>();
                 Place(Cube(),new(-2,.035f,-2.36f),180);
                 var station=Place(Station(),new(0,3,5.04f),180).GetComponent<FillStation>();
@@ -488,6 +481,7 @@ namespace Lab.Editor
                     part.localRotation=Quaternion.identity;
                     PrefabUtility.RecordPrefabInstancePropertyModifications(part);
                 }
+                var watch=eye.AddComponent<Observer>();watch.head=Find(eye,"Head");watch.lens=Find(eye,"Lens");
                 var observer=Place(Save(eye),new(.4f,8.96f,2.1f));
                 var logic=new GameObject("Lesson 01").AddComponent<Chamber01>();
                 logic.player=player;logic.slab=Slab(player,voice);

@@ -101,11 +101,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 53266ffd2a46ff248865d4f5aaf6976a, type: 2}
+      objectReference: {fileID: 2100000, guid: f99ca8fbc838c604194f6e72d1fe0b5d, type: 2}
     - target: {fileID: -5280587120120868824, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5e55ab75bb2cc3e44bcdce2fd07c9b8a, type: 2}
+      objectReference: {fileID: 2100000, guid: 3ccc1a7b9fe729c498fdaaa979af4f9c, type: 2}
     - target: {fileID: -3494764920664767701, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -113,19 +113,19 @@ PrefabInstance:
     - target: {fileID: -894478491833859440, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 53266ffd2a46ff248865d4f5aaf6976a, type: 2}
+      objectReference: {fileID: 2100000, guid: f99ca8fbc838c604194f6e72d1fe0b5d, type: 2}
     - target: {fileID: -848462636098342991, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5e55ab75bb2cc3e44bcdce2fd07c9b8a, type: 2}
+      objectReference: {fileID: 2100000, guid: 3ccc1a7b9fe729c498fdaaa979af4f9c, type: 2}
     - target: {fileID: 119013718123720649, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5e55ab75bb2cc3e44bcdce2fd07c9b8a, type: 2}
+      objectReference: {fileID: 2100000, guid: 3ccc1a7b9fe729c498fdaaa979af4f9c, type: 2}
     - target: {fileID: 119013718123720649, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 53266ffd2a46ff248865d4f5aaf6976a, type: 2}
+      objectReference: {fileID: 2100000, guid: f99ca8fbc838c604194f6e72d1fe0b5d, type: 2}
     - target: {fileID: 119013718123720649, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
@@ -137,11 +137,11 @@ PrefabInstance:
     - target: {fileID: 1663095137155709846, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5e55ab75bb2cc3e44bcdce2fd07c9b8a, type: 2}
+      objectReference: {fileID: 2100000, guid: 3ccc1a7b9fe729c498fdaaa979af4f9c, type: 2}
     - target: {fileID: 1663095137155709846, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 53266ffd2a46ff248865d4f5aaf6976a, type: 2}
+      objectReference: {fileID: 2100000, guid: f99ca8fbc838c604194f6e72d1fe0b5d, type: 2}
     - target: {fileID: 1663095137155709846, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
@@ -149,11 +149,11 @@ PrefabInstance:
     - target: {fileID: 2676143298219146635, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5e55ab75bb2cc3e44bcdce2fd07c9b8a, type: 2}
+      objectReference: {fileID: 2100000, guid: 3ccc1a7b9fe729c498fdaaa979af4f9c, type: 2}
     - target: {fileID: 4665162405650131861, guid: 88bbb4946d7ff9c49aac453f1b428256, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 53266ffd2a46ff248865d4f5aaf6976a, type: 2}
+      objectReference: {fileID: 2100000, guid: f99ca8fbc838c604194f6e72d1fe0b5d, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
