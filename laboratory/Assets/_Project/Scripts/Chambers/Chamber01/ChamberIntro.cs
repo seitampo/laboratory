@@ -20,10 +20,5 @@ namespace Lab
                 voice.Say("hint","");
         }
 
-        void Update()
-        {
-            var turn = Quaternion.FromToRotation(lens.position - head.position, player.position - head.position);
-            head.rotation = Quaternion.Slerp(head.rotation, turn * head.rotation, Time.deltaTime * 2);
-        }
     }
 }

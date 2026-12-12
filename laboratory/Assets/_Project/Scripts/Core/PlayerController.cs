@@ -13,6 +13,7 @@ namespace Lab
         public float ladderTop;
         public float sensitivity = .12f;
         public ScreenFader fader;
+        public CameraShake feedback;
         Rigidbody body;
         InputActionMap input;
         Vector2 move;
@@ -47,6 +48,7 @@ namespace Lab
         public void Respawn()
         {
             hand.Drop();
+            GetComponent<LevelLoader>().stats.retries++;
             climbing = false;
             body.linearVelocity = Vector3.zero;
             body.position = spawn;
@@ -59,6 +61,7 @@ namespace Lab
         void Pause(bool value)
         {
             paused = value;
+            hand.hud.pause.transform.parent.gameObject.SetActive(value);
             Time.timeScale = value ? 0 : 1;
             Cursor.lockState = value ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = value;
@@ -71,7 +74,7 @@ namespace Lab
             Cursor.visible = true;
         }
 
-        public void Shake() => shake = .35f;
+        public void Shake() => feedback.Pulse();
 
         void Update()
         {
@@ -80,7 +83,7 @@ namespace Lab
             Vector2 look = input["Look"].ReadValue<Vector2>() * sensitivity;
             Look(look);
             shake = Mathf.Max(0, shake - Time.deltaTime);
-            view.localPosition = Vector3.up * 1.65f + Random.insideUnitSphere * (shake * .16f);
+            view.localPosition = Vector3.up * 1.65f + feedback.Offset();
             move = input["Move"].ReadValue<Vector2>();
             sprint = input["Sprint"].IsPressed();
             jump |= input["Jump"].WasPressedThisFrame();
@@ -119,20 +122,5 @@ namespace Lab
             jump = false;
         }
 
-        void OnGUI()
-        {
-            if (!paused) return;
-            GUI.depth = -10;
-            float x = Screen.width / 2f - 90, y = Screen.height / 2f;
-            if (GUI.Button(new Rect(x,y-50,180,42),"Resume")) Pause(false);
-            if (GUI.Button(new Rect(x,y,180,42),"Quit"))
-            {
-    #if UNITY_EDITOR
-                UnityEditor.EditorApplication.isPlaying = false;
-    #else
-                Application.Quit();
-    #endif
-            }
-        }
     }
 }

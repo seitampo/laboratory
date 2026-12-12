@@ -8,8 +8,9 @@ namespace Lab
         public WaterCube docked;
         WaterCube released;
         public Transform[] tips;
-        public TextMesh gauge;
+        public TMPro.TMP_Text gauge;
         public Transform viewer;
+        public ParticleSystem spray;
         Vector3 home;
 
         void Awake() => home = coupling.position;
@@ -22,6 +23,8 @@ namespace Lab
                 Mathf.Abs(cube.body.linearVelocity.y) > .5f) return;
             cube.body.linearVelocity = Vector3.zero;
             docked = cube;
+            FindFirstObjectByType<IdleHint>()?.Progress();
+            FindFirstObjectByType<Observer>()?.Focus(transform);
             cube.station = this;
             cube.body.isKinematic = true;
             cube.body.position = transform.position + Vector3.up * .065f;
@@ -61,6 +64,7 @@ namespace Lab
         public void Fill()
         {
             if (!docked || docked.fill >= 1) return;
+            if(!spray.isPlaying){ spray.Play(); Sfx.Play("water"); }
             wheel.Rotate(Vector3.up, 150 * Time.deltaTime);
             docked.SetFill(docked.fill + .15f * Time.deltaTime);
         }

@@ -8,7 +8,7 @@ namespace Lab
     {
         public Transform emitter;
         public LineRenderer beam;
-        public Text hint;
+        public LabHUD hud;
         Rigidbody held;
         PlayerController player;
         bool pushing, cancelled;
@@ -21,8 +21,8 @@ namespace Lab
         }
         public void Aim(InputAction attack, InputAction use)
         {
-            hint.text = ReadInput(attack,use);
-            hint.transform.parent.gameObject.SetActive(hint.text.Length > 0);
+            hud.prompt = ReadInput(attack,use);
+            if(held)hud.Track(held);
         }
         string ReadInput(InputAction attack, InputAction use)
         {
@@ -62,6 +62,7 @@ namespace Lab
             if (!cancelled && (heavy ? attack.IsPressed() : click))
             {
                 held = body;
+                hud.idle.Progress(); Sfx.Play("grab");
                 pushing = heavy;
                 beam.enabled = true;
             }
