@@ -11,6 +11,20 @@ namespace Lab
         public Manipulator hand;
         public bool climbing;
         public float ladderTop;
+        public event System.Action respawned;
+        float turnTime;
+        Quaternion turnStart,turnEnd;
+        public bool preserveAir;
+        public void TurnGravity(Vector3 direction)
+        {
+            turnStart=body.rotation;
+            gravityDir=direction.normalized;
+            Vector3 oldUp=turnStart*Vector3.up;
+            var turn=Vector3.Dot(oldUp,-gravityDir)<-.999f ?
+                Quaternion.AngleAxis(180,turnStart*Vector3.forward) : Quaternion.FromToRotation(oldUp,-gravityDir);
+            turnEnd=turn*turnStart;
+            turnTime=.3f;
+        }
         public float sensitivity = .12f;
         public ScreenFader fader;
         public CameraShake feedback;
@@ -54,7 +68,8 @@ namespace Lab
             body.position = spawn;
             body.rotation = facing;
             gravityDir = -(facing * Vector3.up);
-            pitch = pendingYaw = 0;
+            turnTime = pitch = pendingYaw = 0;
+            respawned?.Invoke();
             view.localRotation = Quaternion.identity;
         }
 
@@ -94,6 +109,13 @@ namespace Lab
         {
             if (body.position.y < -10) { Respawn(); return; }
             Vector3 up = -gravityDir.normalized;
+            if(turnTime>0)
+            {
+                turnTime=Mathf.Max(0,turnTime-Time.fixedDeltaTime);
+                body.MoveRotation(Quaternion.Slerp(turnStart,turnEnd,1-turnTime/.3f));
+                body.AddForce(gravityDir*9.81f,ForceMode.Acceleration);
+                return;
+            }
             Quaternion aligned = Quaternion.FromToRotation(body.rotation * Vector3.up, up) * body.rotation;
             Vector3 forward = Quaternion.AngleAxis(pendingYaw, up) * (aligned * Vector3.forward);
             pendingYaw = 0;
@@ -115,6 +137,10 @@ namespace Lab
                     var slope = Vector3.ProjectOnPlane(walk, floor.normal);
                     body.linearVelocity = slope.normalized * walk.magnitude +
                         (jump ? up * Mathf.Sqrt(2 * 9.81f * 1.2f) : -floor.normal * .6f);
+                }
+                else if(preserveAir)
+                {
+                    if(move.sqrMagnitude>.01f) body.linearVelocity=Vector3.MoveTowards(body.linearVelocity,walk+up*vertical,Time.fixedDeltaTime*6);
                 }
                 else body.linearVelocity = Vector3.ProjectOnPlane(walk, up) + up * vertical;
                 body.AddForce(-up * 9.81f, ForceMode.Acceleration);
