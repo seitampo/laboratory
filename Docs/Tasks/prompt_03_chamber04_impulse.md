@@ -11,7 +11,7 @@
 2. Катапульта Art/Models/Chamber04/SM_Catapult.fbx: дочерний Arm (origin в шарнире) поворачивается на угол α, Platform — дочерний Arm. Рядом терминал Art/Models/Chamber04/catapult_terminal.fbx: World Space Canvas с тремя Slider (α 15–75°, v 5–20 м/с, показ массы груза m на площадке), формула R = v²·sin2α/g и p = m·v. E на терминале освобождает курсор для ползунков, Esc/E — обратно. LineRenderer рисует параболу полёта по текущим α и v в реальном времени.
 3. Launcher: rb.velocity = dir(α) * v (v не зависит от массы, на экране p = m·v). Сначала игрок кладёт обычный куб на площадку и попадает им в дальнюю кнопку на другом берегу провала (12–16 м). Кнопка открывает выход на той стороне.
 4. Потом игрок сам встаёт на площадку (m = 70 кг) и запускается к выходу. Управление в полёте отключено до приземления. Промах — падение на пол провала, обратно по ступеням Kit/SM_Stairs_3m.
-5. хуки Narrator.Say для входа, ошибки и успеха (без текста)
+5. пустые хуки Narrator.Say("enter"), Narrator.Say("fail"), Narrator.Say("success").
 6. LevelExit → Chamber05.
 
 Подбери значения так, чтобы существовала комбинация ползунков (с шагом 1° и 0,5 м/с), попадающая в мишень, и проверь это программно (запусти куб и убедись, что он нажал кнопку).
@@ -32,7 +32,7 @@
 
 Общие правила (обязательно):
 - Сначала прочитай Docs/CODEX_HANDOFF.md. Репозиторий: C:\Users\asana\Documents\GameJam, Unity-проект laboratory/ (Unity 6000.7, URP, новый Input System, namespace Lab).
-- Начни с актуального main: git checkout main && git pull, затем создай ветку (имя указано ниже).
+- Начни с актуального main: git checkout main && git pull, затем создай ветку (имя указано в начале задачи).
 - Переиспользуй Scripts/Core (PlayerController с полем gravityDir, Manipulator, Grabbable, Interactable, Door, Checkpoint, KillZone, LevelExit, ScreenFader, AIVoice) и префабы Assets/_Project/Prefabs (Player, Door, AIEye). Если правишь Core, не ломай Chamber01: после изменений открой Chamber01 и проверь, что она запускается.
 - Сцена — обычная сохранённая сцена (можно собрать editor-скриптом Assets/_Project/Editor/<Name>Builder.cs с меню Lab/Build <Name>, как Chamber01Builder.cs, и запустить его), НЕ генерация кодом в Awake. Стены/пол/потолок/балконы/ступени/перила/лампы — из Assets/_Project/Art/Models/Kit (сетка 2 м), материалы из Assets/_Project/Materials, свет и Global Volume как в Chamber01 (Bloom, ACES, туман, голубые светящиеся полосы).
 - Не трогай FBX и .blend, не переименовывай модели. Не открывай и не сохраняй чужие сцены (кроме проверки Chamber01 на Play без сохранения).

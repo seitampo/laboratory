@@ -16,7 +16,7 @@
 - StickyWall: пока касаешься, скорость падения ограничена 2 м/с.
 - TimedButton → Door.Open на N секунд, затем Close; табло показывает отсчёт. SlowBridge выдвигается за 12 с.
 - Подбери расстояния так, чтобы маршрут проходился за ~5 с при нормальном разбеге, и проверь это программно (запусти игрока с нужной скоростью и убедись, что траектория попадает на батут и стену).
-- хуки Narrator.Say для входа, ошибки и успеха (без текста)
+- пустые хуки Narrator.Say("enter"), Narrator.Say("fail"), Narrator.Say("success").
 - LevelExit → Chamber04.
 
 Дизайн уровня (обязательно; главный принцип — как качественная инди-игра, с характером, читаемо, без перебора):
@@ -35,7 +35,7 @@
 
 Общие правила (обязательно):
 - Сначала прочитай Docs/CODEX_HANDOFF.md. Репозиторий: C:\Users\asana\Documents\GameJam, Unity-проект laboratory/ (Unity 6000.7, URP, новый Input System, namespace Lab).
-- Начни с актуального main: git checkout main && git pull, затем создай ветку (имя указано ниже).
+- Начни с актуального main: git checkout main && git pull, затем создай ветку (имя указано в начале задачи).
 - Переиспользуй Scripts/Core (PlayerController с полем gravityDir, Manipulator, Grabbable, Interactable, Door, Checkpoint, KillZone, LevelExit, ScreenFader, AIVoice) и префабы Assets/_Project/Prefabs (Player, Door, AIEye). Если правишь Core, не ломай Chamber01: после изменений открой Chamber01 и проверь, что она запускается.
 - Сцена — обычная сохранённая сцена (можно собрать editor-скриптом Assets/_Project/Editor/<Name>Builder.cs с меню Lab/Build <Name>, как Chamber01Builder.cs, и запустить его), НЕ генерация кодом в Awake. Стены/пол/потолок/балконы/ступени/перила/лампы — из Assets/_Project/Art/Models/Kit (сетка 2 м), материалы из Assets/_Project/Materials, свет и Global Volume как в Chamber01 (Bloom, ACES, туман, голубые светящиеся полосы).
 - Не трогай FBX и .blend, не переименовывай модели. Не открывай и не сохраняй чужие сцены (кроме проверки Chamber01 на Play без сохранения).

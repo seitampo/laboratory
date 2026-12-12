@@ -16,7 +16,7 @@
 - LaserBeam: Physics.Raycast из излучателя, на слое Mirror — Vector3.Reflect и продолжаем, до 10 сегментов, рисует LineRenderer (эмиссивный материал, HDR-цвет под Bloom). Каждый цветной луч — свой LineRenderer.
 - Вода: триггер-объём на слое Water по размеру Water_Level; на входе и выходе луча угол по Снеллиусу (n1 sinθ1 = n2 sinθ2).
 - Приёмник проверяет цвет луча.
-- хуки Narrator.Say для входа, ошибки и успеха (без текста)
+- пустые хуки Narrator.Say("enter"), Narrator.Say("fail"), Narrator.Say("success").
 - LevelExit → Chamber06.
 
 Разложи стартовые позиции зеркал так, чтобы решение существовало и было не очевидным, и проверь программно (расставь зеркала в решающие позиции и убедись, что приёмник сработал).
@@ -37,7 +37,7 @@
 
 Общие правила (обязательно):
 - Сначала прочитай Docs/CODEX_HANDOFF.md. Репозиторий: C:\Users\asana\Documents\GameJam, Unity-проект laboratory/ (Unity 6000.7, URP, новый Input System, namespace Lab).
-- Начни с актуального main: git checkout main && git pull, затем создай ветку (имя указано ниже).
+- Начни с актуального main: git checkout main && git pull, затем создай ветку (имя указано в начале задачи).
 - Переиспользуй Scripts/Core (PlayerController с полем gravityDir, Manipulator, Grabbable, Interactable, Door, Checkpoint, KillZone, LevelExit, ScreenFader, AIVoice) и префабы Assets/_Project/Prefabs (Player, Door, AIEye). Если правишь Core, не ломай Chamber01: после изменений открой Chamber01 и проверь, что она запускается.
 - Сцена — обычная сохранённая сцена (можно собрать editor-скриптом Assets/_Project/Editor/<Name>Builder.cs с меню Lab/Build <Name>, как Chamber01Builder.cs, и запустить его), НЕ генерация кодом в Awake. Стены/пол/потолок/балконы/ступени/перила/лампы — из Assets/_Project/Art/Models/Kit (сетка 2 м), материалы из Assets/_Project/Materials, свет и Global Volume как в Chamber01 (Bloom, ACES, туман, голубые светящиеся полосы).
 - Не трогай FBX и .blend, не переименовывай модели. Не открывай и не сохраняй чужие сцены (кроме проверки Chamber01 на Play без сохранения).
