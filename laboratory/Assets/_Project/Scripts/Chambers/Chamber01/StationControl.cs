@@ -7,7 +7,7 @@ namespace Lab
         public FillStation station;
         public bool valve;
         public override string Hint => !station.docked ? "" : valve ?
-            $"Наполнить · {station.docked.fill:P0}" : "Отсоединить";
+            $"Удерживайте для заправки · {station.docked.fill:P0}    /    E на кубе — разблокировать" : "Отсоединить";
 
         public override void Use(bool pressed)
         {

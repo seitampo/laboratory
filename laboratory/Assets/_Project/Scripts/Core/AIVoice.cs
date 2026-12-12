@@ -1,25 +1,19 @@
 using UnityEngine;
-
+using UnityEngine.UI;
 namespace Lab
 {
     public class AIVoice : MonoBehaviour
     {
+        public Text subtitle;
         public float seconds = 5;
-        string line;
-        float until;
-
-        public void Say(string id, string subtitle)
+        public void Say(string id, string line)
         {
-            line = subtitle;
-            until = Time.time + seconds;
+            if (string.IsNullOrEmpty(line)) return;
+            CancelInvoke(nameof(Hide));
+            subtitle.text = line;
+            subtitle.transform.parent.gameObject.SetActive(true);
+            Invoke(nameof(Hide),seconds);
         }
-
-        void OnGUI()
-        {
-            if (Time.time >= until) return;
-            var style = new GUIStyle(GUI.skin.box) { fontSize = Mathf.Clamp(Screen.width / 58, 12, 23),
-                alignment = TextAnchor.MiddleCenter, wordWrap = true };
-            GUI.Box(new Rect(Screen.width*.06f, Screen.height*.81f, Screen.width*.88f, 60),line,style);
-        }
+        void Hide() => subtitle.transform.parent.gameObject.SetActive(false);
     }
 }
