@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Chamber04.unity
     guid: 881a9a86cf1c59f4dbb181431a22ea0a
+  - enabled: 1
+    path: Assets/_Project/Scenes/Chamber05.unity
+    guid: 2fe6b4fb8b3d4874d9087ea0b72a306f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
