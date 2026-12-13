@@ -85,7 +85,11 @@ namespace Lab
         {
             paused = value;
             hand.hud.pause.transform.parent.gameObject.SetActive(false);
-            if(menu){if(value)menu.Show(0);else menu.panel.SetActive(false);}
+            if(menu)
+            {
+                if(value)menu.Show(0);else menu.panel.SetActive(false);
+                if(hand.hud.TryGetComponent<Canvas>(out var canvas))canvas.enabled=!value;
+            }
             Time.timeScale = value ? 0 : 1;
             Cursor.lockState = value ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = value;
@@ -103,7 +107,12 @@ namespace Lab
         void Update()
         {
             if(modal){move=Vector2.zero;jump=false;return;}
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!paused);
+            if (menu && menu.Loading) return;
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            {
+                if (paused && menu && menu.InSubmenu) menu.Back();
+                else Pause(!paused);
+            }
             if (paused) return;
             Vector2 look = input["Look"].ReadValue<Vector2>() * sensitivity;
             Look(look);
