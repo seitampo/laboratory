@@ -48,6 +48,24 @@ namespace Lab.Editor
             Record(run);End();
         }
 
+        void Entry03()
+        {
+            var frame=Obj("Cold lock",room,new(-5.5f,12,-19.65f)).transform;
+            Box("Lock backing",new(0,1.6f,-.49f),new(3.64f,3.2f,.42f),"Steel",frame,true);
+            Box("Upper bay",new(0,4.62f,-.16f),new(10.6f,2.84f,.64f),"Naval",frame,true);
+            Box("Header",new(0,3.32f,.16f),new(10.58f,.21f,.15f),"Steel",frame);
+            Box("Recessed light",new(0,3.21f,.22f),new(2.1f,.035f,.07f),"Lamp",frame);
+            for(int side=-1;side<=1;side+=2){
+                Box("Lock return",new(3.55f*side,1.58f,-.19f),new(3.51f,3.26f,.59f),"Steel",frame,true);
+                for(int j=0;j<2;j++)
+                    Box("Enamel",new((2.69f+1.72f*j)*side,1.67f,.127f),new(1.695f,2.94f,.08f),"WallPanel",frame);
+                Box("Sill guard",new(3.55f*side,.12f,.13f),new(3.48f,.22f,.09f),"Dark",frame);
+                Box("Service rail",new(1.89f*side,1.6f,.18f),new(.12f,3.18f,.15f),"Dark",frame);
+                for(int j=0;j<6;j++)Box("Extract",new(2.72f*side,4.1f+j*.15f,.18f),new(2.2f,.077f,.07f),"Dark",frame);
+            }
+            Glow(new(-5.5f,14.85f,-18.4f),"Lamp",5,4);
+        }
+
         void ChamberShell03()
         {
             Deck02("Launch platform",-5.5f,12,-16,10,8);
@@ -55,6 +73,7 @@ namespace Lab.Editor
             Deck02("Receiving lip",-5.5f,7.25f,9.41f,8,1.18f);
             Deck02("Discharge",4,-2.25f,-20.43f,8,7.14f);
             Installed("Door",new(-5.5f,12,-19.65f));
+            Entry03();
             for(int side=-1;side<=1;side+=2){
                 int end=side==1?20:-24;
                 Collider(room.gameObject,new(.22f,26,44),new(side*11,6,-2));
