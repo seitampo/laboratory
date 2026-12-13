@@ -124,26 +124,25 @@ namespace Lab.Editor
                 Print(history,"Runoff",new(side*7.15f,h+2.36f,3.969f),new(2.43f,1),Vector3.zero,run);
             }
             Print(history,"Cradle scuffs",new(.1f,.016f,-11.16f),new(2.38f,.8f),new(90,0,0),scuff);
-            var hidden=Finish("Under_load",FinishMap("Graphite",512,128,m=>m.Pencil()),null,true);
-            Print(history,"Under the container",new(-.31f,.024f,-12.56f),new(.78f,.195f),new(90,4,0),hidden);
+            var again=Finish("Chalk",FinishMap("Again",448,144,m=>m.Message("СНОВА",new(.88f,.85f,.73f,.8f))),null,true);
+            Print(history,"Under the container",new(-.31f,.014f,-12.53f),new(.695f,.224f),new(90,5,0),again);
+            var flee=Finish("RedOxide",FinishMap("Flee",448,240,m=>m.Message("БЕГИ",new(.32f,.085f,.045f,.76f),"ОТСЮДА")),null,true);
+            Print(history,"Faded warning",new(-8.942f,1.27f,-8.17f),new(1.09f,.59f),new(0,-90,5),flee);
+            var doubt=Finish("Dust",FinishMap("Doubt",448,128,m=>m.Message("НЕ ВЕРЬ",new(.8f,.81f,.75f,.64f))),null,true);
+            Print(history,"Behind the landing",new(2.017f,1.09f,.24f),new(1.08f,.31f),new(0,90,-4),doubt);
 
-            // The service hatch faces the hall. It is easy to miss on the first visit.
-            var plate=Obj("Service history",history,new(-4.43f,1.59f,-14.65f)).transform;
-            plate.localRotation=Quaternion.Euler(0,180,0);
-            Box("Inspection hatch",new(0,0,-.06f),new(1.73f,1.06f,.139f),"Steel",plate,true);
-            var paper=Finish("Hatch",FinishMap("Scratched",768,448,m=>m.Hatch()));
-            Print(plate,"Maintenance enamel",new(0,0,-.133f),new(1.64f,.967f),Vector3.zero,paper);
-            foreach(int i in new[]{-1,1})
-            foreach(int j in new[]{-1,1})
-                Drum("Rivet",plate,new(.767f*i,.437f*j,-.138f),.018f,.02f,"Steel",true);
-            Label(plate,"Δ    /    01",new(-.496f,.342f,-.141f),.075f,new(.18f,.25f,.28f));
-            Label(plate,"ОСМОТР",new(.494f,.34f,-.141f),.047f,new(.29f,.31f,.3f));
-            logic.tally=Obj("Tally +1",plate,new(.449f,.048f,-.144f)).transform;
-            Box("Fresh cut",Vector3.zero,new(.009f,.29f,.003f),"Ink",logic.tally).transform.localRotation=Quaternion.Euler(0,0,-58);
+            // Marks sit on the existing wall panel, with no backing or new collision surface.
+            var wall=Obj("Old cuts",history,new(-4,1.57f,-18.942f)).transform;
+            wall.localRotation=Quaternion.Euler(0,180,0);
+            var cuts=Finish("CutMarks",FinishMap("Cycles",768,384,m=>m.Cycles()),null,true);
+            Print(wall,"Not the first time",Vector3.zero,new(1.55f,.775f),Vector3.zero,cuts);
+            logic.tally=Obj("Tally +1",wall,new(.435f,.094f,-.008f)).transform;
+            Box("Fresh cut",Vector3.zero,new(.008f,.293f,.003f),"Ink",logic.tally).transform.localRotation=Quaternion.Euler(0,0,-56);
             logic.tally.gameObject.SetActive(false);
-            logic.returnPose=Obj("Return view",history,new(-4.03f,.03f,-13.15f)).transform;
-            logic.returnPose.localRotation=Quaternion.Euler(0,196,0);
-            Glow(new(-4.9f,2.86f,-13),"Lamp",3.7f,5);
+            logic.returnPose=Obj("Return view",history,new(-3.48f,.03f,-17.55f)).transform;
+            logic.returnPose.localRotation=Quaternion.Euler(0,200,0);
+            Glow(new(-4.36f,2.54f,-17.03f),"Lamp",2.24f,4.35f);
+            DiscardedForms(history);
         }
 
         sealed class InkMap
@@ -222,20 +221,25 @@ namespace Lab.Editor
             // Uneven hand-cut capitals. Each retraced stroke picks up a little more paint.
             static readonly Dictionary<char,float[][]> shapes=new()
             {
-                ['М']=new float[][]{new float[]{0,10,1,0,3,6,7,0,6,10}},
-                ['О']=new float[][]{new float[]{4,0,1,1,0,6,1,10,4,10,6,7,6,2,4,0,3,0}},
-                ['Й']=new float[][]{new float[]{1,0,0,10,6,0,5,10},new float[]{2,-3,3,-2,6,-3}},
-                ['П']=new float[][]{new float[]{0,10,1,0,6,0,5,10}},
-                ['Ч']=new float[][]{new float[]{1,0,0,4,2,5,5,4},new float[]{6,0,5,10}},
+                ['А']=new float[][]{new float[]{0,10,4,0,6,10},new float[]{1,6,5,6}},
+                ['Б']=new float[][]{new float[]{6,0,1,0,0,10,4,10,6,8,5,5,1,5}},
+                ['В']=new float[][]{new float[]{0,10,1,0,5,0,6,2,4,5,1,5,5,5,6,8,4,10,0,10}},
+                ['Г']=new float[][]{new float[]{0,10,1,0,6,0}},
+                ['Д']=new float[][]{new float[]{0,10,2,7,3,0,6,0,5,10},new float[]{-1,12,-1,10,7,10,7,12}},
                 ['Е']=new float[][]{new float[]{6,0,1,0,0,10,5,10},new float[]{1,5,4,5}},
+                ['З']=new float[][]{new float[]{0,2,2,0,5,0,6,2,4,5,2,5,5,6,5,9,2,10,0,9}},
+                ['И']=new float[][]{new float[]{1,0,0,10,6,0,5,10}},
+                ['Й']=new float[][]{new float[]{1,0,0,10,6,0,5,10},new float[]{2,-3,3,-2,6,-3}},
+                ['Н']=new float[][]{new float[]{1,0,0,10},new float[]{0,5,6,5},new float[]{6,0,5,10}},
+                ['О']=new float[][]{new float[]{4,0,1,1,0,6,1,10,4,10,6,7,6,2,4,0,3,0}},
+                ['П']=new float[][]{new float[]{0,10,1,0,6,0,5,10}},
                 ['Р']=new float[][]{new float[]{0,10,1,0,5,0,6,3,4,5,1,5}},
-                ['К']=new float[][]{new float[]{1,0,0,10},new float[]{6,0,1,5,6,10}},
-                ['?']=new float[][]{new float[]{0,2,2,0,5,0,6,2,5,4,3,5,2,7},new float[]{2,10,2,10.5f}},
-                ['Я']=new float[][]{new float[]{5,10,6,0,2,0,0,3,1,5,5,5},new float[]{4,5,0,10}},
+                ['С']=new float[][]{new float[]{6,1,4,0,1,2,0,7,1,10,4,10,6,8}},
                 ['Т']=new float[][]{new float[]{0,0,7,0},new float[]{4,0,3,10}},
+                ['У']=new float[][]{new float[]{0,0,3,6,6,0,1,10,0,10}},
                 ['Ь']=new float[][]{new float[]{1,0,0,10,4,10,6,8,5,5,1,5}},
-                ['0']=new float[][]{new float[]{4,0,1,3,0,8,2,10,5,8,6,2,4,0}},
-                ['1']=new float[][]{new float[]{0,3,5,0,4,10}},
+                ['Ы']=new float[][]{new float[]{1,0,0,10,3,10,4,8,3,5,1,5},new float[]{7,0,6,10}},
+                ['Ю']=new float[][]{new float[]{1,0,0,10},new float[]{0,5,3,5},new float[]{5,0,3,3,2,8,4,10,6,9,7,2,5,0}},
             };
             void Write(string note,float x,float y,float scale,Color ink)
             {
@@ -257,46 +261,60 @@ namespace Lab.Editor
                     y-=scale*.14f;
                 }
             }
-            public void Pencil()
+            public void Message(string line,Color ink,string second=null)
             {
-                Write("ОПЯТЬ 01",31,31,7.2f,new(.88f,.84f,.73f,.75f));
-                Stroke(new(.92f,.87f,.79f,.58f),1.4f,329,111,478,97);
+                float y=second==null?28:26;
+                float size=Mathf.Min(9.4f,(w-44)/(8.17f*Mathf.Max(line.Length,second?.Length??0)));
+                Write(line,(w-line.Length*size*8.17f)*.5f,y,size,ink);
+                if(second!=null)Write(second,20,y+110,size,ink);
+                Erode();
             }
-            public void Hatch()
+
+            void Erode()
             {
                 for(int y=0;y<h;y++)
                 for(int x=0;x<w;x++)
                 {
-                    int dist=Math.Min(Math.Min(x,w-x),Math.Min(y,h-y));
-                    float f=N(x*.021f,y*.017f);
-                    float a=(.68f+.23f*f+.07f*R())*(1-.33f*N(x*.19f,y*.022f)*Mathf.Max(0,1-y/240f));
-                    var c=new Color(a,a*.968f,a*.881f);
-                    if(y>=102&&y<=108)c=new Color(.63f,.3f,.112f);
-                    if(dist<(5+9*R())*N(x*.2f,y*.26f) || R()<.002f)c=new Color(.32f,.242f,.162f);
-                    pixels[Index(x,y)]=c;
+                    int i=Index(x,y);
+                    if(pixels[i].a==0)continue;
+                    var c=pixels[i];
+                    float wear=R()<.04f?0:Mathf.Clamp01(.38f+.55f*N(x*.1f,y*.06f)+.42f*R());
+                    c.a=(byte)(c.a*wear);
+                    pixels[i]=c;
                 }
-                for(int i=0;i<8;i++)
-                {
-                    float x=62+i*9;
-                    Stroke(new(.21f,.2f,.18f),i%3==0?2.7f:1.1f,x,383,x,406);
-                }
+            }
+
+            public void Cycles()
+            {
                 for(int j=0;j<4;j++)
                 {
-                    var ink=new Color(.19f+.04f*j,.18f+.032f*j,.15f+.031f*j);
+                    var ink=new Color(.12f,.1f,.08f,.55f+j*.10f);
                     float x=111+j*149;
                     for(int i=0;i<4;i++)
                     {
                         float u=x+i*29;
-                        Stroke(ink,2.5f,u+R()*14,145+20*R(),u+3,191,u-5*R(),248+R()*13);
-                        Stroke(new(.96f,.91f,.81f),1.2f,u+7,191,u+1,244);
+                        Stroke(ink,2.85f,u+R()*14,86+20*R(),u+3,134,u-5*R(),188+R()*13);
+                        Stroke(new(.93f,.87f,.73f,.46f),1.16f,u+7,122,u+1,184);
                     }
-                    if(j<3)Stroke(ink,2.6f,x-14,247,x+34,209,x+110,165);
+                    if(j<3)Stroke(ink,3.1f,x-14,184,x+34,148,x+110,102);
                 }
-                Write("МОЙ ПОЧЕРК?",194,328,5.3f,new(.25f,.208f,.17f));
-                for(int i=0;i<660;i++)
+                Write("НЕ В ПЕРВЫЙ РАЗ",56,261,5.75f,new(.16f,.115f,.086f,.8f));
+                Erode();
+            }
+
+            public void Form()
+            {
+                for(int y=0;y<h;y++)
+                for(int x=0;x<w;x++)
                 {
-                    float x=R()*w,y=R()*h;
-                    Stroke(new(.9f,.86f,.81f),.85f,x,y,x+R()*R()*52,y-R()*9);
+                    float wear=.67f+.18f*N(x*.05f,y*.027f)+.09f*R();
+                    var c=new Color(wear,wear*.96f,wear*.82f);
+                    bool margin=x>13 && x<w-14;
+                    if(margin && y>22 && y<29)c=new(.54f,.24f,.108f);
+                    if(margin && y>42 && y<h-24 && (y%14==0 || x==43 || x==14 || x==w-15))c=new(.29f,.35f,.365f);
+                    if(x>18 && x<36 && y%14>4 && y%14<9 && y>43 && y<h-24 && R()>.3f)c=new(.31f,.32f,.32f);
+                    if(y>48 && y<154 && x>48 && x<57+y%3*8)c=new(.31f,.41f,.38f);
+                    pixels[Index(x,y)]=c;
                 }
             }
         }

@@ -45,7 +45,7 @@ namespace Lab
             // The impact monitor takes over from carry telemetry at the dock.
             lesson.player.hand.hud.Track(null);
             lesson.player.hand.hud.idle.Progress();
-            FindAnyObjectByType<Observer>()?.Focus(transform);
+            lesson.observer.Focus(cube.transform,1.15f);
             cube.body.linearVelocity=Vector3.zero;
             cube.body.isKinematic=true;
             docked=cube;

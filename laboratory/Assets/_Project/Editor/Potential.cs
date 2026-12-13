@@ -83,9 +83,6 @@ namespace Lab.Editor
                 Box("Water main",new(side*8.37f,9.7f,-3),new(.47f,.43f,23.7f),"Dark",room);
                 Box("Trunking",new(side*8.31f,9.33f,-3),new(.26f,.12f,23.7f),"Amber",room);
                 Box("Toe rail",new(side*8.74f,.28f,-3),new(.33f,.56f,23.6f),"Naval",room);
-                Box("Entry jamb",new(side*6,2.2f,-16.8f),new(6,4.4f,4.22f),"Naval",room,true);
-                Box("Entry trim",new(side*2.97f,2.05f,-14.75f),new(.14f,4.1f,.29f),"Steel",room);
-                Box("Entry wash",new(side*2.88f,2.1f,-14.75f),new(.03f,3.2f,.095f),"Lamp",room);
                 // Broken floor alignment marks terminate at the test surface.
                 for(int z=-10;z<=0;z+=2)
                     Box("Guide inlay",new(side*1.16f,.009f,z),new(.052f,.012f,1.75f),"Amber",room);
@@ -96,9 +93,16 @@ namespace Lab.Editor
                 Box("Lower flange",new(0,13.59f,z),new(17.8f,.1f,.55f),"Dark",room);
             }
             Installed("Door",new(0,0,-18.62f));
-            Box("Entry header",new(0,4.15f,-16.79f),new(6.1f,.5f,4.18f),"Dark",room,true);
-            Box("Transfer mark",new(0,.012f,-12.4f),new(1.96f,.018f,1.57f),"Steel",room);
-            Box("Transfer index",new(0,.025f,-13.14f),new(1.84f,.011f,.056f),"Orange",room);
+            foreach(int side in new[]{-1,1})
+            {
+                Box("Seal",new(side*1.79f,1.59f,-18.77f),new(.155f,3.18f,.27f),"Steel",room);
+                Box("Door guide",new(side*1.79f,1.75f,-18.625f),new(.046f,1.78f,.029f),"Lamp",room);
+                Box("Load alignment",new(side*.67f-.31f,.012f,-12.4f),new(.056f,.016f,1.36f),"Amber",room);
+                foreach(int k in new[]{-1,1})
+                    Box("Corner",new(side*.515f-.31f,.012f,-12.4f+.652f*k),new(.246f,.016f,.056f),"Amber",room);
+            }
+            Box("Door seal",new(0,3.22f,-18.77f),new(3.74f,.14f,.27f),"Steel",room);
+            Glow(new(0,3.85f,-16.74f),"Lamp",8.6f,7.3f);
             Glow(new(-.7f,3,-13.1f),"Lamp",8,6);
         }
 
@@ -237,8 +241,8 @@ namespace Lab.Editor
             Box("Readout",new(0,2.35f,-.065f),new(3.82f,1.5f,.18f),"Ink",bay);
             logic.caption=Label(bay,"ПРОЧНОСТЬ ПЛИТЫ",new(0,2.69f,-.17f),.153f,new(.64f,.8f,.88f));
             logic.instrument=Label(bay,$"≥ {logic.slab.threshold/1000:F0} кДж",new(0,2.14f,-.17f),.305f,new(1,.67f,.3f));
-            Box("Energy panel",new(0,4.21f,-.034f),new(3.88f,1.28f,.14f),"Steel",bay);
-            Label(bay,"E = m · g · h",new(0,4.21f,-.141f),.245f,Color.white);
+            Box("Energy panel",new(0,3.575f,-.034f),new(3.88f,.76f,.14f),"Steel",bay);
+            Label(bay,"E = m · g · h",new(0,3.575f,-.141f),.225f,Color.white);
             logic.pathLights=new Renderer[2];
             logic.openColor=palette["CyanGlow"];
             logic.shaftGlow=Glow(new(0,.64f,2),"CyanGlow",0,5.7f);
@@ -255,13 +259,13 @@ namespace Lab.Editor
             Box("Smoked glass",new(0,7.24f,.376f),new(4.78f,2.57f,.065f),"Glass",bay);
             for(int i=-1;i<=1;i++)
                 Box("Mullion",new(1.47f*i,7.24f,.3f),new(.085f,2.8f,.13f),"Steel",bay);
-            Box("Overhang",new(0,5.69f,.57f),new(5.28f,.39f,2.45f),"Steel",bay);
-            Box("Slot",new(0,5.67f,-.668f),new(3.92f,.063f,.04f),"Lamp",bay);
+            Box("Overhang",new(0,5.69f,.32f),new(5.28f,.39f,2.97f),"Steel",bay);
+            Box("Slot",new(0,5.67f,-1.18f),new(3.92f,.063f,.04f),"Lamp",bay);
             Box("Identification",new(0,10.34f,1.91f),new(5.25f,3.38f,3.18f),"Naval",bay);
             Label(bay,"01",new(0,10.34f,.29f),1.85f,Color.white);
-            var eye=Installed("AIEye",new(0,5.48f,3.89f));
+            logic.observer=InspectionGantry();
             var intro=logic.gameObject.AddComponent<ChamberIntro>();
-            intro.head=Find(eye,"Head");intro.lens=Find(eye,"Lens");
+            intro.head=logic.observer.head;intro.lens=logic.observer.lens;
             intro.player=player.view;intro.voice=player.GetComponent<AIVoice>();intro.slab=logic.slab;
             logic.workLights=new[]{
                 Glow(new(0,2.4f,.32f),"Lamp",7,5.9f),

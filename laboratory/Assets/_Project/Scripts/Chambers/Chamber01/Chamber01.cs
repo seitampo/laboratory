@@ -10,6 +10,7 @@ namespace Lab
         public PlayerController player;
         public BreakableSlab slab;
         public WaterCube cube;
+        public RailObserver observer;
         public FillStation low, high;
         public TMP_Text instrument, caption, reading, recall;
         public Renderer[] pathLights;
@@ -62,6 +63,7 @@ namespace Lab
         public void Observe(FillStation station)
         {
             busy=true;
+            observer.Focus(cube.transform,2.96f);
             player.hand.hud.idle.Progress();
             if(!video)
             {
@@ -80,7 +82,7 @@ namespace Lab
         {
             bool opens=energy>=slab.threshold;
             tested=true;
-            string value=$"{energy/1000:F1}  /  {slab.threshold/1000:F0} кДж";
+            string value=$"{energy/1000:F1} / {slab.threshold/1000:F0} кДж";
             caption.text="УДАР   /   ПОРОГ";
             instrument.text=value;
             instrument.color=reading.color=opens?new Color(.34f,1,.81f):new Color(1,.67f,.3f);
