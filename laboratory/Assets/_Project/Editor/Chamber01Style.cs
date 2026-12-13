@@ -197,7 +197,7 @@ namespace Lab.Editor
                     if(r.name.StartsWith("Glow")){r.sharedMaterial=palette["Dark"];PrefabUtility.RecordPrefabInstancePropertyModifications(r);}
                 Library(g,"Kit");
             }
-            foreach(string n in new[]{"Chair","Crate","Papers","Cable","Tape","Monitor","WallSign","Ball","Bucket","MiniCube"})
+            foreach(string n in new[]{"Chair","Crate","Papers","Cable","Tape","WallSign","Ball","Bucket","MiniCube"})
             {
                 var obj=new GameObject(n);var p=obj.transform;
                 GameObject Part(Vector3 at,Vector3 size,string m="Steel")=>Box(n+" part",at,size,m,p);
@@ -218,10 +218,6 @@ namespace Lab.Editor
                         Part(Vector3.zero,new(1.9f,.084f,.014f),"Ink");
                         for(int i=-6;i<=6;i++)Part(new(.14f*i,0,0),new(.074f,.09f,.015f),"Orange").transform.Rotate(0,0,-28);
                         break;
-                    case "Monitor":
-                        Part(new(0,.32f,0),new(.64f,.4f,.09f));Part(new(0,.32f,-.05f),new(.59f,.35f,.024f),"Ink");
-                        Part(new(0,.07f,0),new(.1f,.14f,.08f));Part(new(0,.02f,0),new(.38f,.04f,.27f));
-                        Part(new(.07f,.31f,-.064f),new(.006f,.3f,.003f),"Floor").transform.Rotate(0,0,36);break;
                     case "WallSign":
                         Part(new(0,0,.018f),new(4.24f,1.04f,.04f),"CyanGlow");
                         Part(Vector3.zero,new(4.2f,1,.06f),"Dark");

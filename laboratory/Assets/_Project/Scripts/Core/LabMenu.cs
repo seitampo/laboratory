@@ -326,8 +326,7 @@ namespace Lab
         void NewGame()
         {
             Inscription.ClearHistory();
-            PlayerPrefs.DeleteKey("lastChamber");PlayerPrefs.DeleteKey("opened");PlayerPrefs.DeleteKey("cassettes");
-            for(int j=1;j<=6;j++)PlayerPrefs.DeleteKey("tape"+j);
+            PlayerPrefs.DeleteKey("lastChamber");PlayerPrefs.DeleteKey("opened");
             PlayerPrefs.Save();
             Load("Chamber01");
         }

@@ -117,8 +117,7 @@ namespace Lab.Editor
                 Box("Glass",eyePos+new Vector3(0,-.88f,-1),new(2.49f,1.75f,.035f),"Glass",room);
                 Place(AssetDatabase.LoadAssetAtPath<GameObject>(Root+"Prefabs/AIEye.prefab"),eyePos);
                 Glow(eyePos-Vector3.up,"CyanGlow",1,3);
-                Prop("Crate",new(-w+1,0,-d+1));Prop("Monitor",new(-w+1,.7f,-d+1),155);
-                Prop("Cable",new(-w+.5f,.03f,-d+1.7f));
+                Prop("Crate",new(-w+1,0,-d+1));
                 Prop("Ball",new(w-1,.26f,-d+1));
                 for(int j=0;j<5;j++)Box("Tally",new(-w+.12f,1.5f,-d+2+j*.07f),new(.02f,.32f,.02f),"Ink",room).transform.Rotate(j==4?-65:6,0,0);
             }

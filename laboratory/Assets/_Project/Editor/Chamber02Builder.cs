@@ -249,8 +249,6 @@ namespace Lab.Editor
             Box("Roof",new(5.87f,4.82f,-12.81f),new(4.31f,.26f,3.48f),"Steel",room,true);
             Box("Window seal",new(5.87f,2.15f,-11.06f),new(4.31f,.16f,.29f),"Steel",room);
             Prop("Crate",new(5.34f,2.11f,-12.13f));
-            Prop("Monitor",new(5.34f,2.81f,-12.13f),28);
-            Prop("Cable",new(4.93f,2.13f,-11.79f));
             Glow(new(6,3.95f,-12.41f),"CyanGlow",4,4);
             Glow(new(-2.74f,3.6f,-11.3f),"Lamp",16,8);
             Glow(new(-5.67f,4.7f,-3.17f),"Lamp",8,6);

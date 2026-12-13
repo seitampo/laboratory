@@ -31,8 +31,6 @@ namespace Lab.Editor
             }
             if(index==2)return;
             var parent=roots.First(g=>g.name.Contains("Architecture")).transform;
-            var tape=parent.GetComponentInChildren<Cassette>(true);
-            if(tape)Object.DestroyImmediate(tape.gameObject);
             var cuts=all.Where(t=>t && t.name=="Tally").ToArray();
             if(cuts.Length>=3 && !parent.Find("Recorded attempts")){
                 var old=cuts[2].GetComponent<Inscription>();
