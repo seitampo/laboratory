@@ -41,7 +41,6 @@ namespace Lab.Editor
             ps.GetComponent<ParticleSystemRenderer>().sharedMaterial=cloud;
             var sign=Obj("Hidden",room,new(0,1.6f,-6.2f));l.secret=sign.transform;sign.layer=6;
             Collider(sign,new(4.6f,.74f,.04f));
-            l.writing=Label(room,"НЕ ВЕРЬ ЕМУ   /////",new(0,1.6f,-6.26f),.33f,Color.red).gameObject;
             int[][] letters={new[]{17,17,17,31,17,17,17},new[]{31,16,16,30,16,16,31},null,
                 new[]{30,17,17,30,17,17,30},new[]{31,16,16,30,16,16,31},new[]{30,17,17,30,16,16,16},new[]{16,16,16,30,17,17,30},null,
                 new[]{31,16,16,30,16,16,31},new[]{17,27,21,21,17,17,17},new[]{17,17,17,15,1,1,30}};

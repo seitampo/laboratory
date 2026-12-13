@@ -124,12 +124,7 @@ namespace Lab.Editor
                 Print(history,"Runoff",new(side*7.15f,h+2.36f,3.969f),new(2.43f,1),Vector3.zero,run);
             }
             Print(history,"Cradle scuffs",new(.1f,.016f,-11.16f),new(2.38f,.8f),new(90,0,0),scuff);
-            var again=Finish("Chalk",FinishMap("Again",448,144,m=>m.Message("СНОВА",new(.88f,.85f,.73f,.8f))),null,true);
-            Print(history,"Under the container",new(-.31f,.014f,-12.53f),new(.695f,.224f),new(90,5,0),again);
             var flee=Finish("RedOxide",FinishMap("Flee",448,240,m=>m.Message("БЕГИ",new(.32f,.085f,.045f,.76f),"ОТСЮДА")),null,true);
-            Print(history,"Faded warning",new(-8.942f,1.27f,-8.17f),new(1.09f,.59f),new(0,-90,5),flee);
-            var doubt=Finish("Dust",FinishMap("Doubt",448,128,m=>m.Message("НЕ ВЕРЬ",new(.8f,.81f,.75f,.64f))),null,true);
-            Print(history,"Behind the landing",new(2.017f,1.09f,.24f),new(1.08f,.31f),new(0,90,-4),doubt);
 
             // Marks sit on the existing wall panel, with no backing or new collision surface.
             var wall=Obj("Old cuts",history,new(-4,1.57f,-18.942f)).transform;

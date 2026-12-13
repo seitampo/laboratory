@@ -287,9 +287,6 @@ namespace Lab.Editor
                     Fx("Dust",room,new(x+2.08f*s,y+.53f,z));
                 }
             }
-            Mark(Print(room,"First traces",new(-10.832f,13.23f,-15.76f),new(1.22f,.64f),new(0,-90,3),Ink("RedOxide")),"03.return");
-            Mark(Print(room,"Attempts",new(10.84f,8.66f,14.5f),new(1.27f,.58f),new(0,90,-4),Ink("CutMarks")),"03.tally");
-            Mark(Print(room,"Once more",new(2.85f,7.272f,13.62f),new(.87f,.28f),new(90,153,0),Ink("Chalk")),"03.again");
             Print(room,"Scuffs",new(-5.4f,7.268f,12.65f),new(3.6f,1.37f),new(90,8,0),Ink("Slide"));
             Prop("Crate",new(-9.28f,7.25f,17.61f));Prop("Papers",new(-8.21f,7.27f,17.13f));
         }

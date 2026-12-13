@@ -272,10 +272,6 @@ namespace Lab.Editor
             foreach(int s in new[]{1,-1})foreach(int z in new[]{-9,-3,3,9})
                 Print(room,"Condensate",new(8.84f*s,8.32f,z),new(4.4f,3.1f),new(0,90*s,0),stains);
             Print(room,"Wheel marks",new(1,.014f,-11.2f),new(3.3f,1.3f),new(90,-7,0),Ink("Slide"));
-            var here=Finish("WasHere",FinishMap("IWasHere",768,154,b=>b.Message("Я БЫЛ ТУТ",new(.33f,.07f,.04f,.86f))),null,true);
-            Mark(Print(room,"Former test subject",new(-8.84f,1.42f,-10.43f),new(1.6f,.33f),new(0,-90,4),here),"02.here");
-            Mark(Print(room,"Reverse side",new(-5.48f,11.584f,1.57f),new(1.18f,.39f),new(-90,0,180),Ink("Chalk")),"02.again");
-            Mark(Print(room,"Behind the lift",new(5.6f,6.017f,9.16f),new(.92f,.28f),new(90,155,0),Ink("Dust")),"02.doubt");
             m.fragments=new Transform[10];
             for(int i=0;i<m.fragments.Length;i++){
                 m.fragments[i]=Box("Loose foil",new(-3.09f+i*.14f,.02f,-8.35f+.83f*Mathf.Sin(i*4.2f)),new(.116f,.004f,.16f),"WallPanel",room).transform;
