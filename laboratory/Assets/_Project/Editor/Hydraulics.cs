@@ -46,14 +46,15 @@ namespace Lab.Editor
             var voidMat=Mat("Well","02060C");
             voidMat.shader=Shader.Find("Universal Render Pipeline/Unlit");voidMat.SetColor("_BaseColor",new Color(.001f,.002f,.003f));
             Mat("DeepSteel","0E1D26",.65f);Mat("ServiceRed","FF371E",0,1.1f);
-            var well=Obj("Transfer well",room,new(0,0,2)).transform;
+            // Keep the liner caps beneath the floor tiles, including the grates.
+            var well=Obj("Transfer well",room,new(0,-.08f,2)).transform;
             for(int i=0;i<4;i++){
                 var side=Obj("Liner",well,Vector3.zero).transform;
                 side.Rotate(0,i*90,0);
                 Box("Throat",new(0,-.78f,1.12f),new(2.15f,1.56f,.24f),"Dark",side,true);
                 Box("Lip",new(0,-.15f,.99f),new(1.83f,.05f,.025f),"Orange",side);
-                Box("Shear wall",new(0,-22,3.24f),new(6.7f,44,.45f),"Well",side,true);
-                for(int k=0;k<2;k++)Drum("Riser",side,new(k==0?-1.82f:1.82f,-20,2.69f),k==0?.23f:.12f,40,"DeepSteel");
+                Box("Shear wall",new(0,-22.22f,3.24f),new(6.7f,44,.45f),"Well",side,true);
+                for(int k=0;k<2;k++)Drum("Riser",side,new(k==0?-1.82f:1.82f,-20.22f,2.69f),k==0?.23f:.12f,40,"DeepSteel");
                 for(int h=2;h<=29;h+=3){
                     Box("Ring",new(0,-h,2.64f),new(5.64f,.21f,.37f),h<8?"Steel":"DeepSteel",side);
                     Box("Rail",new(0,-h-.27f,2.63f),new(5.64f,.09f,.32f),"DeepSteel",side);
@@ -109,13 +110,13 @@ namespace Lab.Editor
             B("Mezzanine",new(3.71f,4.03f,-2.42f),new(2.51f,.15f,6.1f),"Steel",true);
             for(int i=0;i<3;i++)Kit("Railing_2m",new(2.54f,4.1f,-4.41f+i*2),90);
             B("Observation arm",new(3.74f,6.13f,.78f),new(2.37f,.47f,1.19f),"Naval");
-            Glow(new(2.08f,2,-2.3f),"CyanGlow",1.65f,4);
+            Glow(new(2.08f,2,-2.3f),"CyanGlow",.8f,3.6f);
             B("Left column",new(-4.74f,4.25f,-1.38f),new(.48f,8.5f,.55f),"Dark",true);
             B("Depth rule",new(-4.43f,1.55f,-1.38f),new(.14f,3.1f,.61f),"Naval");
             for(int i=0;i<16;i++)B("Rule",new(-4.33f,.08f+.19f*i,-1.38f),new(.03f,.03f,i%5==0?.48f:.2f),"WallPanel");
             Label(hall,"3 м",new(-4.39f,3.44f,-1.38f),.26f,Color.white,-90);
-            for(int i=0;i<8;i++)B("Caution",new(1.18f,.017f,1.14f+i*.24f),new(.23f,.026f,.086f),"Amber").transform.Rotate(0,30,0);
-            for(int i=0;i<4;i++)B("Path",new(-2.96f,.018f,-5.5f+i*1.1f),new(.062f,.023f,.86f),"CyanGlow");
+
+            for(int i=0;i<4;i++)B("Path",new(-2.96f,.018f,-5.5f+i*1.1f),new(.044f,.023f,.72f),"Floor");
             Glow(new(-2,1.86f,-2.84f),"Lamp",1.6f,3);
             Glow(new(.1f,4.97f,4.07f),"Lamp",1.25f,3);
         }

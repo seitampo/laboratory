@@ -349,7 +349,7 @@ namespace Lab.Editor
             {
                 var t=Obj("Edge",slab.transform,new(0,.52f,0));
                 t.transform.Rotate(0,90*i,0);
-                Box("Warning",new(0,0,.48f),new(.97f,.02f,.034f),"Orange",t.transform);
+                Box("Warning",new(0,0,.48f),new(.94f,.02f,.024f),"Amber",t.transform);
             }
             var debris=new GameObject("Fragments").transform;
             slab.fragments=new Rigidbody[20];
@@ -386,7 +386,7 @@ namespace Lab.Editor
                 var lamp=Obj("Cool light",null,new(x,7.57f,z)).AddComponent<Light>();
                 lamp.type=LightType.Point;lamp.range=13;lamp.intensity=x==2&&z==-3?4:14;
                 lamp.color=new Color(.83f,.93f,1);
-                if(x==-2&&z==-3)lamp.gameObject.AddComponent<FlickerLight>().lamp=lamp;
+                if(x==-2&&z==-3)lamp.intensity=17;
                 Fx("Dust",room,lamp.transform.position);
             }
             var vol=new GameObject("Global Volume").AddComponent<Volume>();

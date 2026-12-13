@@ -258,7 +258,7 @@ namespace Lab.Editor
             {
                 Box("Scuff",new(4.913f*side,.24f,4),new(.01f,.45f,3),"Grime",room);
                 Spawn("Props/Tape",room,new(side*2,2.88f,2.986f));
-                Spawn("Props/Tape",room,new(0,.014f,2+side*.96f)).transform.Rotate(90,0,0);
+
             }
             foreach(var pos in new[]{new Vector3(0,5.5f,4),new Vector3(0,1.8f,2)})
             {
