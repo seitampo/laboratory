@@ -1,18 +1,165 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using TMPro;
+using System.Collections;
 namespace Lab
 {
     public class Chamber01 : MonoBehaviour
     {
         public PlayerController player;
         public BreakableSlab slab;
-        System.Collections.IEnumerator Start()
+        public WaterCube cube;
+        public FillStation low, high;
+        public TMP_Text instrument, caption, reading, recall;
+        public Renderer[] pathLights;
+        public Material openColor;
+        public Light shaftGlow;
+        public Light[] workLights;
+        public Camera inspection;
+        public RawImage feed;
+        public GameObject monitor;
+        public Transform tally, returnPose;
+        [System.NonSerialized] public bool busy;
+        RenderTexture video;
+        float closeAt, previous;
+        bool tested;
+        Vector3 pedestal;
+
+        // Both stations share the same cube. Recovery is local to a deck only
+        // after the player has transported the cube to the apparatus once.
+        FillStation Nearby()
         {
+            bool OnDeck(FillStation station)
+            {
+                var d=player.transform.position-station.transform.position;
+                return Mathf.Abs(d.y)<.35f && Mathf.Abs(d.x)<2.3f && Mathf.Abs(d.z)<2.95f;
+            }
+            return OnDeck(low)?low:OnDeck(high)?high:null;
+        }
+
+        public void Recall()
+        {
+            if(busy || player.modal || !slab.gameObject.activeSelf)return;
+            var target=tested?Nearby():null;
+            var destination=target?target.transform.position:pedestal;
+            if((player.transform.position-destination).sqrMagnitude<1.4f)return;
+            player.hand.Drop();
+            if(cube.station)cube.station.docked=null;
+            cube.station=null;
+            cube.body.isKinematic=false;
+            cube.body.linearVelocity=cube.body.angularVelocity=Vector3.zero;
+            cube.SetFill(0);
+            if(target)target.Dock(cube);
+            else
+            {
+                cube.body.position=pedestal;
+                cube.body.rotation=Quaternion.Euler(0,180,0);
+            }
+            closeAt=0;
+        }
+
+        public void Observe(FillStation station)
+        {
+            busy=true;
+            player.hand.hud.idle.Progress();
+            if(!video)
+            {
+                video=new RenderTexture(640,360,24);
+                inspection.targetTexture=video;
+                feed.texture=video;
+            }
+            inspection.enabled=true;
+            monitor.SetActive(true);
+            closeAt=Time.time+5;
+            reading.color=Color.white;
+            reading.text=$"{station.docked.body.mass:F0} кг     /     {station.transform.position.y:F0} м";
+        }
+
+        public void Impact(float energy)
+        {
+            bool opens=energy>=slab.threshold;
+            tested=true;
+            string value=$"{energy/1000:F1}  /  {slab.threshold/1000:F0} кДж";
+            caption.text="УДАР   /   ПОРОГ";
+            instrument.text=value;
+            instrument.color=reading.color=opens?new Color(.34f,1,.81f):new Color(1,.67f,.3f);
+            reading.text=previous>0?$"{value}     (было {previous:F1})":value;
+            previous=energy/1000;
+            closeAt=Time.time+2.6f;
+            if(opens)StartCoroutine(PowerDip());
+        }
+
+        IEnumerator PowerDip()
+        {
+            foreach(var light in workLights)light.intensity*=.15f;
+            yield return new WaitForSeconds(.24f);
+            foreach(var light in workLights)light.intensity*=4;
+            foreach(var mark in pathLights)mark.sharedMaterial=openColor;
+            for(float t=0;t<1;t+=Time.deltaTime)
+            {
+                shaftGlow.intensity=Mathf.Lerp(7,.95f,t);
+                yield return null;
+            }
+        }
+
+        void LateUpdate()
+        {
+            if(monitor.activeSelf)
+            {
+                if(Time.time>closeAt || player.modal)
+                {
+                    inspection.enabled=false;
+                    monitor.SetActive(false);
+                }
+                else
+                {
+                    var p=cube.transform.position;
+                    p.y=Mathf.Max(.03f,p.y);
+                    var target=new Vector3(p.x*.86f,p.y+.27f,2);
+                    inspection.transform.position=new Vector3(p.x*.45f,p.y+2.6f,-1.9f);
+                    inspection.transform.LookAt(target);
+                }
+            }
+            bool available=!busy && !player.modal && Time.timeScale>0 && slab.gameObject.activeSelf && !player.hand.Held;
+            var here=tested?Nearby():null;
+            bool show=available && !cube.station && (tested || (cube.transform.position-pedestal).sqrMagnitude>4);
+            recall.transform.parent.gameObject.SetActive(show);
+            if(show)
+            {
+                bool blocked=(player.transform.position-(here?here.transform.position:pedestal)).sqrMagnitude<1.4f;
+                recall.text=blocked?"Отойдите от площадки":here?"R   /   вернуть куб сюда":tested?"R   /   ко входу или на станцию":"R   /   вернуть куб ко входу";
+            }
+            if(available && Keyboard.current?.rKey.wasPressedThisFrame==true)Recall();
+        }
+        void OnDestroy()
+        {
+            if(!video)return;
+            if(inspection)inspection.targetTexture=null;
+            video.Release();
+            Destroy(video);
+        }
+        IEnumerator Start()
+        {
+            pedestal=cube.body.position;
             if(!GameState.loop)yield break;
             player.modal=true;
-            var tally=GameObject.Find("Tally");
-            if(tally)Instantiate(tally,new Vector3(-4.91f,1.55f,-3.97f),Quaternion.Euler(-65,0,0),tally.transform.parent).name="Tally +1";
+            player.hand.hud.banner.gameObject.SetActive(false);
+            player.hand.hud.ring.transform.parent.Find("Dot").gameObject.SetActive(false);
+            player.hand.hud.ring.gameObject.SetActive(false);
+            var body=player.GetComponent<Rigidbody>();
+            body.position=returnPose.position;
+            body.rotation=returnPose.rotation;
             Narrator.Say("vo_loop_welcome");
-            yield return new WaitForSeconds(6);
+            yield return new WaitForSeconds(2.2f);
+            tally.gameObject.SetActive(true);
+            for(float t=0;t<1;t+=Time.deltaTime/.46f)
+            {
+                tally.localScale=new(1,Mathf.SmoothStep(.01f,1,t),1);
+                yield return null;
+            }
+            tally.localScale=Vector3.one;
+            yield return new WaitForSeconds(3.34f);
             GameState.loop=false;
             player.fader.Transition(()=>UnityEngine.SceneManagement.SceneManager.LoadScene("Credits"));
         }
@@ -26,7 +173,7 @@ namespace Lab
             player.modal = true;
             StartCoroutine(Descend());
         }
-        System.Collections.IEnumerator Descend()
+        IEnumerator Descend()
         {
             var view = player.view;
             var look = view.localRotation;

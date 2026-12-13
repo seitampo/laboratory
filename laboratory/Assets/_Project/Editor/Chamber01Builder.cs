@@ -257,77 +257,6 @@ namespace Lab.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(g.transform);
             return g;
         }
-        void Architecture()
-        {
-            room=new GameObject("01 | Structure").transform;
-            for(int x=-4;x<=4;x+=2)
-            for(int z=-6;z<=6;z+=2)
-            {
-                if (x!=0||z!=2)
-                {
-                    var floor=Kit(Mathf.Abs(x)==4 && z%4==0?"FloorGrate_2x2":"Floor_2x2",new(x,0,z));
-                    floor.transform.position-=Vector3.up*BoundsOf(floor).max.y;
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(floor.transform);
-                    Collider(floor,new(2,.2f,2),new(0,-.1f-floor.transform.position.y,0));
-                }
-                Kit("Ceiling_2x2",new(x,9,z));
-            }
-            Collider(room.gameObject,new(10,.2f,14),new(0,9.1f,0));
-            for(int tier=0;tier<3;tier++)
-            foreach(int i in new[]{-1,1})
-            {
-                var wall=tier==0?"Wall_2x3":"Wall_2x3_Plain";
-                for(int x=-4;x<=4;x+=2)Kit(wall,new(x,tier*3,i*7),i==1?0:180,"Panel");
-                for(int z=-6;z<=6;z+=2)Kit(wall,new(i*5,tier*3,z),90*i,"Panel");
-                foreach(int j in new[]{-1,1})
-                    Collider(Kit("Pillar_3m",new(i*4.77f,tier*3,j*6.77f)),new(.42f,3,.42f),new(0,1.5f,0));
-            }
-            foreach(int i in new[]{-1,1})
-            {
-                Collider(room.gameObject,new(.2f,9,14),new(5*i,4.5f,0));
-                Collider(room.gameObject,new(10,9,.2f),new(0,4.5f,7*i));
-                for(int z=-6;z<=6;z+=2)Kit("Pipe_2m",new(4.65f*i,7.9f,z),90);
-                for(int z=4;z<=6;z+=2)Collider(Kit("Railing_2m",new(i*2.97f,3,z),90),new(2,1.1f,.08f),new(0,.55f,0));
-            }
-            for(int x=-2;x<=2;x+=2)
-            for(int z=4;z<=6;z+=2)Kit("Platform_2x2",new(x,3,z),0,"EdgeStripe");
-            Collider(room.gameObject,new(6,.25f,4),new(0,2.875f,5));
-            Collider(Kit("Railing_2m",new(2,3,3)),new(2,1.1f,.08f),new(0,.55f,0));
-            var stairs=Kit("Stairs_3m",Vector3.zero);
-            var bounds=BoundsOf(stairs);
-            float run=bounds.size.z;
-            stairs.transform.rotation=Quaternion.Euler(0,bounds.center.z<0?180:0,0);
-            stairs.transform.position=new(-2,0,3-run);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(stairs.transform);
-            // A single walkable incline avoids twelve collider lips.
-            var ramp=Obj("Stair slope",room,new(-2,1.5f,3-run/2));
-            ramp.transform.rotation=Quaternion.Euler(-Mathf.Atan2(3,run)*Mathf.Rad2Deg,0,0);
-            Collider(ramp,new(2,.14f,Mathf.Sqrt(9+run*run)),new(0,-.07f,0));
-            foreach(int i in new[]{-1,1})
-                Collider(ramp,new(.07f,.86f,Mathf.Sqrt(9+run*run)),new(.98f*i,.43f,0));
-            foreach(int side in new[]{-1,1})
-            for(int j=0;j<=3;j++)
-            {
-                float f=(j+.5f)/4;
-                Box("Rail post",new(-2+side*.97f,3*f+.42f,3-run+run*f),
-                    new(.055f,.77f,.055f),"Dark",room);
-            }
-            // Stop the load slipping sideways while pushing through the opening.
-            foreach(int i in new[]{-1,1})
-                Box("Guide",new(.82f*i,3.04f,3.84f),new(.08f,.08f,1.66f),"Orange",room,true);
-            DeepShaft();
-            ProcessHall();
-            for(int i=0;i<9;i++)
-                Box("Tally",new(-4.91f,1.55f,-4.4f+i*.065f),new(.018f,.29f,.016f),"Ink",room)
-                    .transform.Rotate(i==4? -65:5+i,0,0);
-            for(int i=0;i<2;i++)
-            {
-                Box("Balcony support",new(2.75f,1.38f,3.3f+i*3.2f),new(.26f,2.76f,.26f),"Dark",room,true);
-                Box("Support light",new(2.75f,1.88f,3.16f+i*3.2f),new(.07f,1.5f,.02f),"CyanGlow",room);
-            }
-            foreach(var t in room.GetComponentsInChildren<Transform>()) t.gameObject.isStatic=true;
-        }
-
         BreakableSlab Slab(PlayerController pc,AIVoice voice)
         {
             var pos=new Vector3(0,-.1f,2);
@@ -378,15 +307,12 @@ namespace Lab.Editor
             var sun=Obj("Soft key",null,new(0,8,0)).AddComponent<Light>();
             sun.type=LightType.Directional;sun.intensity=.36f;sun.shadows=LightShadows.Soft;
             sun.transform.rotation=Quaternion.Euler(53,-34,0);
-            foreach(int x in new[]{-2,2})
-            foreach(int z in new[]{-3,4})
+            foreach(int x in new[]{-5,5})
+            foreach(int z in new[]{-8,3})
             {
-                foreach(var part in Kit("HangingLamp",new(x,9,z)).GetComponentsInChildren<Transform>())
-                    part.gameObject.isStatic=true;
-                var lamp=Obj("Cool light",null,new(x,7.57f,z)).AddComponent<Light>();
-                lamp.type=LightType.Point;lamp.range=13;lamp.intensity=x==2&&z==-3?4:14;
-                lamp.color=new Color(.83f,.93f,1);
-                if(x==-2&&z==-3)lamp.intensity=17;
+                Kit("HangingLamp",new(x,14,z));
+                var lamp=Glow(new(x,x<0?7.2f:9.6f,z),"Lamp",z>0?29:25,15);
+                lamp.color=new Color(.84f,.92f,1);
                 Fx("Dust",room,lamp.transform.position);
             }
             var vol=new GameObject("Global Volume").AddComponent<Volume>();
@@ -433,33 +359,7 @@ namespace Lab.Editor
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             SceneManager.SetActiveScene(scene);
             {
-                // Preserve the shared kit library, which is used in the other chambers.
-                Architecture();
-                Lighting();
-                var player=Place(Player(),new(-.42f,.045f,-5.96f)).GetComponent<PlayerController>();
-                Dress(player,1,"МАССА И ВЫСОТА","Сколько энергии получит груз при падении с трёх метров?");
-                var voice=player.GetComponent<AIVoice>();
-                Place(Cube(),new(-2,.035f,-2.36f),180);
-                var station=Place(Station(),new(0,3,5.04f),180).GetComponent<FillStation>();
-                station.viewer=player.view;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(station);
-                Place(Entry(),new(0,0,-6.62f));
-                var eye=new GameObject("AIEye");
-                var mount=Model("Shared/AIEye",eye.transform);
-                foreach(var name in new[]{"Joint","Head"})
-                {
-                    var part=Find(mount,name);
-                    part.localPosition=Vector3.down*(name=="Head"?.52f:.46f);
-                    part.localRotation=Quaternion.identity;
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(part);
-                }
-                var watch=eye.AddComponent<Observer>();watch.head=Find(eye,"Head");watch.lens=Find(eye,"Lens");
-                var observer=Place(Save(eye),new(2.85f,5.9f,.75f));
-                var logic=new GameObject("Lesson 01").AddComponent<Chamber01>();
-                logic.player=player;logic.slab=Slab(player,voice);
-                var intro=logic.gameObject.AddComponent<ChamberIntro>();
-                intro.head=Find(observer,"Head");intro.lens=Find(observer,"Lens");
-                intro.player=player.view;intro.voice=voice;intro.slab=logic.slab;
+                BuildPotential();
                 AssetDatabase.SaveAssets();
                 if(!EditorSceneManager.SaveScene(scene,Path)) throw new System.IO.IOException(Path);
                 Selection.activeObject=player.gameObject;

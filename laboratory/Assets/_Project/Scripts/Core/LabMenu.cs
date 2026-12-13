@@ -58,7 +58,7 @@ namespace Lab
                 Row(3,$"Чувствительность     {Sensitivity:0.00}");Row(4,Full?"Полный экран":"В окне");
                 Row(5,widths[Resolution]+" × "+widths[Resolution]*9/16);Row(6,"Назад");
             }else if(id==2){
-                for(int i=1;i<=6;i++)Row(i-1,new[]{"Масса и высота","Притяжение","Трение и упругость","Импульс","Свет","Эхо"}[i-1],Debug.isDebugBuild||Application.isEditor||i<=PlayerPrefs.GetInt("opened",1));
+                for(int i=1;i<=6;i++)Row(i-1,new[]{"Потенциал","Притяжение","Трение и упругость","Импульс","Свет","Эхо"}[i-1],Debug.isDebugBuild||Application.isEditor||i<=PlayerPrefs.GetInt("opened",1));
                 Row(6,"Назад");
             }else if(player){
                 Row(0,"Продолжить");Row(1,"Начать камеру заново");Row(2,"Пропустить камеру");Row(3,"Настройки");Row(4,"В меню");

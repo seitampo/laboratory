@@ -49,7 +49,7 @@ namespace Lab
         }
 
         void LateUpdate() => label.gameObject.SetActive(visibleFrame == Time.frameCount);
-        public override string Hint => station ? "Разблокировать куб" : fill > 0 && Mathf.Abs(transform.position.y) < .25f ? "Слить воду" : "";
+        public override string Hint => station ? (station.moving ? "" : "Сбросить груз") : fill > 0 && Mathf.Abs(transform.position.y) < .25f ? "Слить воду" : "";
         public override void Use(bool pressed)
         {
             if (!pressed) return;

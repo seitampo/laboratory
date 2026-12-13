@@ -250,20 +250,6 @@ namespace Lab.Editor
             probe.size=new(30,18,36);probe.resolution=128;
             probe.mode=UnityEngine.Rendering.ReflectionProbeMode.Realtime;
             probe.refreshMode=UnityEngine.Rendering.ReflectionProbeRefreshMode.OnAwake;
-            if(id!=1)return;
-            Spawn("Props/Crate",room,new(-4,.01f,5));
-            Spawn("Props/Monitor",room,new(-4,.71f,5));
-            Spawn("Props/Cable",room,new(-4,.02f,4));
-            foreach(int side in new[]{-1,1})
-            {
-                Box("Scuff",new(4.913f*side,.24f,4),new(.01f,.45f,3),"Grime",room);
-                Spawn("Props/Tape",room,new(side*2,2.88f,2.986f));
-
-            }
-            foreach(var pos in new[]{new Vector3(0,5.5f,4),new Vector3(0,1.8f,2)})
-            {
-                var l=Obj("Task light",room,pos).AddComponent<Light>();l.range=4;l.intensity=6;
-            }
         }
     }
 }
