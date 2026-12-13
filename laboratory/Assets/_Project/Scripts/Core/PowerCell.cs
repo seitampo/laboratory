@@ -1,30 +1,38 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 namespace Lab
 {
-    public class PowerCell : Interactable
+    [RequireComponent(typeof(Rigidbody),typeof(Grabbable))]
+    public sealed class PowerCell : Interactable
     {
         public GravityManager manager;
-        public GameObject installed;
-        public bool socket,done;
-        public override string Hint=>done?"":socket?manager.inventory>0?"Вставить батарею":"Нужна батарея":"Взять батарею";
-        public override void Use(bool pressed)
+        public GravityNode dock;
+        public Transform home;
+        public override string Hint=>"Взять батарею";
+        public Rigidbody Body=>GetComponent<Rigidbody>();
+        public Rigidbody Release()
         {
-            if(!pressed||done||socket&&manager.inventory==0)return;
-            done=true;manager.player.hand.hud.idle.Progress();
-            Sfx.Play(socket?"insert":"take");
-            if(!socket){manager.inventory++;GetComponent<Collider>().enabled=false;StartCoroutine(Take());return;}
-            installed.SetActive(true);manager.inventory--;
-            if(++manager.inserted==3){manager.door.Open();manager.exit.SetActive(true);}
+            if(dock){dock.cell=null;dock=null;manager.Refresh();}
+            GetComponent<Collider>().enabled=true;
+            Body.isKinematic=false;
+            return Body;
         }
-        System.Collections.IEnumerator Take()
+        public void Park(Transform cradle,bool installed)
         {
-            var from=transform.position;
-            for(float t=0;t<1;t+=Time.deltaTime*4){
-                transform.position=Vector3.Lerp(from,manager.player.view.TransformPoint(0,-.34f,.48f),t);
-                yield return null;
+            if(!Body.isKinematic){Body.linearVelocity=Vector3.zero;Body.angularVelocity=Vector3.zero;}
+            Body.isKinematic=true;
+            Body.position=cradle.position;Body.rotation=cradle.rotation;
+            GetComponent<Collider>().enabled=!installed;
+        }
+        public override void Use(bool pressed){if(pressed)manager.player.hand.Carry(this);}
+        public bool Target(Transform eye,out GravityNode node)
+        {
+            node=null;
+            float closest=3.2f;
+            foreach(var hit in Physics.RaycastAll(eye.position,eye.forward,closest,~0,QueryTriggerInteraction.Ignore)){
+                if(hit.rigidbody==Body||hit.distance>closest)continue;
+                closest=hit.distance;node=hit.collider.GetComponentInParent<GravityNode>();
             }
-            gameObject.SetActive(false);
+            return node && node.CanUseHeld;
         }
     }
 }

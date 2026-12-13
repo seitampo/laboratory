@@ -39,7 +39,7 @@ namespace Lab
             Narrator.Say("lights_out");
         }
         void Update(){
-            if(!dark||Time.timeScale==0||Mouse.current==null)return;
+            if(player.Inspecting||!dark||Time.timeScale==0||Mouse.current==null)return;
             cooldown-=Time.deltaTime;
             if(Mouse.current.leftButton.isPressed&&cooldown<=0){
                 Scan(Time.time-last>.55f?200:120);last=Time.time;cooldown=.4f;}

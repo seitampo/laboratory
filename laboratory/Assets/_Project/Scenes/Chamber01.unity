@@ -18119,6 +18119,7 @@ GameObject:
   - component: {fileID: 416150265}
   - component: {fileID: 416150267}
   - component: {fileID: 416150266}
+  - component: {fileID: 416150268}
   m_Layer: 0
   m_Name: Faded warning
   m_TagString: Untagged
@@ -18198,6 +18199,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 416150264}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &416150268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 416150264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d61c788d49428540bdc6f3c7b89df17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Lab.Inscription
+  cue: inspect.01.flee
+  size: {x: 1, y: 1}
 --- !u!1001 &417627081
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -42737,6 +42752,7 @@ GameObject:
   - component: {fileID: 978116986}
   - component: {fileID: 978116988}
   - component: {fileID: 978116987}
+  - component: {fileID: 978116989}
   m_Layer: 0
   m_Name: Behind the landing
   m_TagString: Untagged
@@ -42816,6 +42832,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 978116985}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &978116989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 978116985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d61c788d49428540bdc6f3c7b89df17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Lab.Inscription
+  cue: inspect.01.doubt
+  size: {x: 1, y: 1}
 --- !u!1001 &978226310
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -70603,6 +70633,7 @@ GameObject:
   - component: {fileID: 1592148614}
   - component: {fileID: 1592148616}
   - component: {fileID: 1592148615}
+  - component: {fileID: 1592148617}
   m_Layer: 0
   m_Name: Not the first time
   m_TagString: Untagged
@@ -70682,6 +70713,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1592148613}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1592148617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592148613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d61c788d49428540bdc6f3c7b89df17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Lab.Inscription
+  cue: inspect.01.tally
+  size: {x: 1, y: 1}
 --- !u!1 &1593940300
 GameObject:
   m_ObjectHideFlags: 0
@@ -75493,7 +75538,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
       cycleCount: 1
-      repeatInterval: 0.0001
+      repeatInterval: 0.01
       probability: 1
   SizeModule:
     enabled: 0
@@ -88768,6 +88813,7 @@ GameObject:
   - component: {fileID: 1960012047}
   - component: {fileID: 1960012049}
   - component: {fileID: 1960012048}
+  - component: {fileID: 1960012050}
   m_Layer: 0
   m_Name: Under the container
   m_TagString: Untagged
@@ -88847,6 +88893,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1960012046}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1960012050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1960012046}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d61c788d49428540bdc6f3c7b89df17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Lab.Inscription
+  cue: inspect.01.again
+  size: {x: 1, y: 1}
 --- !u!1001 &1961167601
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -22,7 +22,7 @@ namespace Lab
         public void Aim(InputAction attack, InputAction use)
         {
             hud.prompt = ReadInput(attack,use);
-            if(held)hud.Track(held);
+            if(held && !held.TryGetComponent<PowerCell>(out _))hud.Track(held);
         }
         string ReadInput(InputAction attack, InputAction use)
         {
@@ -38,6 +38,10 @@ namespace Lab
             if (held)
             {
                 if (pushing) return Heavy;
+                if(held.TryGetComponent<PowerCell>(out var battery) && battery.Target(transform,out var socket)){
+                    if(use.WasPressedThisFrame()){socket.Insert(battery);if(battery.dock)Drop();return "";}
+                    if(!click)return "[E] "+socket.Hint;
+                }
                 if (click || use.WasPressedThisFrame())
                 {
                     if (!click) held.AddForce(transform.forward * 5, ForceMode.VelocityChange);
@@ -46,9 +50,17 @@ namespace Lab
                 }
                 return "ЛКМ — отпустить     E — бросить";
             }
+            var mark=Inscription.Aim(transform);
+            if(mark){
+                if(use.WasPressedThisFrame())player.Inspect(mark);
+                return "[E] Осмотреть";
+            }
             if (!Physics.Raycast(transform.position,transform.forward,out var hit,4,
                 Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) return "";
             var body = hit.rigidbody;
+            if(hit.distance<=3 && body && body.TryGetComponent<PowerCell>(out var cell) && (click||use.WasPressedThisFrame())){
+                Carry(cell);return "";
+            }
             if (body && body.TryGetComponent<WaterCube>(out var cube)) cube.ShowMass(transform);
             string message = "";
             var target = hit.collider.GetComponentInParent<Interactable>();
@@ -65,7 +77,14 @@ namespace Lab
                 hud.idle.Progress(); Sfx.Play("grab");
                 pushing = heavy;
             }
+            if(body.TryGetComponent<PowerCell>(out _))return hit.distance<=3?"[E] Взять батарею":"";
             return (heavy ? Heavy : "ЛКМ — взять") + (message.Length > 0 ? "    " + message : "");
+        }
+        public void Carry(PowerCell cell)
+        {
+            held=cell.Release();
+            pushing=false;
+            hud.idle.Progress();
         }
         void FixedUpdate()
         {
@@ -80,7 +99,7 @@ namespace Lab
                 held.linearVelocity = Vector3.ProjectOnPlane(transform.forward,up).normalized * 1.75f + up * vertical;
                 return;
             }
-            Vector3 carry = transform.forward * 2.05f;
+            Vector3 carry = held.TryGetComponent<PowerCell>(out _) ? transform.forward*1.36f-transform.up*.48f+transform.right*.55f : transform.forward * 2.05f;
             // Keep the lower front edge clear of the incline during ascent.
             if (Physics.Raycast(transform.position + carry + up, -up, out var ground, 3,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&

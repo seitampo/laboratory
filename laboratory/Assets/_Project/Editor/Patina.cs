@@ -143,6 +143,7 @@ namespace Lab.Editor
             logic.returnPose.localRotation=Quaternion.Euler(0,200,0);
             Glow(new(-4.36f,2.54f,-17.03f),"Lamp",2.24f,4.35f);
             DiscardedForms(history);
+            HistoryMarks(1);
         }
 
         sealed class InkMap
@@ -221,6 +222,8 @@ namespace Lab.Editor
             // Uneven hand-cut capitals. Each retraced stroke picks up a little more paint.
             static readonly Dictionary<char,float[][]> shapes=new()
             {
+                ['Я']=new float[][]{new float[]{6,10,6,0,2,0,0,3,2,5,6,5},new float[]{4,5,0,10}},
+                ['Л']=new float[][]{new float[]{0,10,2,8,3,0,6,0,6,10}},
                 ['А']=new float[][]{new float[]{0,10,4,0,6,10},new float[]{1,6,5,6}},
                 ['Б']=new float[][]{new float[]{6,0,1,0,0,10,4,10,6,8,5,5,1,5}},
                 ['В']=new float[][]{new float[]{0,10,1,0,5,0,6,2,4,5,1,5,5,5,6,8,4,10,0,10}},

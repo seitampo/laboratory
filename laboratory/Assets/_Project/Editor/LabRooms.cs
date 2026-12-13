@@ -120,9 +120,6 @@ namespace Lab.Editor
                 Prop("Crate",new(-w+1,0,-d+1));Prop("Monitor",new(-w+1,.7f,-d+1),155);
                 Prop("Cable",new(-w+.5f,.03f,-d+1.7f));
                 Prop("Ball",new(w-1,.26f,-d+1));
-                var tape=Box("Cassette",new(-w+.93f,.76f,-d+1.26f),new(.27f,.13f,.055f),"Ink",room,true);
-                Box("Sticker",new(0,0,.51f),new(.74f,.51f,.03f),"Orange",tape.transform);
-                tape.AddComponent<Cassette>().id="tape"+id;
                 for(int j=0;j<5;j++)Box("Tally",new(-w+.12f,1.5f,-d+2+j*.07f),new(.02f,.32f,.02f),"Ink",room).transform.Rotate(j==4?-65:6,0,0);
             }
             RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=new(.43f,.51f,.62f);
@@ -142,6 +139,7 @@ namespace Lab.Editor
         }
         void End()
         {
+            HistoryMarks(number);
             var path=Root+"Scenes/"+sceneName+".unity";
             if(!EditorSceneManager.SaveScene(SceneManager.GetActiveScene(),path))throw new System.Exception(path);
             var scenes=EditorBuildSettings.scenes.ToList();

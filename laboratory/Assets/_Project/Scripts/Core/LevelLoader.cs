@@ -8,6 +8,7 @@ namespace Lab
         public ChamberStats stats;
         public ScreenFader fader;
         bool leaving;
+        public bool Leaving=>leaving;
         void Start()
         {
             string scene=SceneManager.GetActiveScene().name;

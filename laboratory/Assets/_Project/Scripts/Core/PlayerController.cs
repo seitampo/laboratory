@@ -15,6 +15,52 @@ namespace Lab
         float turnTime;
         Quaternion turnStart,turnEnd;
         public bool preserveAir;
+        [System.NonSerialized] public float gravityScale=1;
+        Camera lens;
+        Inscription reading;
+        Quaternion restingView;
+        float zoom, normalFov;
+        bool leavingMark;
+        public bool Inspecting=>zoom>0 || reading;
+        public void Inspect(Inscription mark)
+        {
+            if(modal||inFlight||turnTime>0||Inspecting)return;
+            reading=mark;
+            restingView=view.localRotation;
+            normalFov=lens.fieldOfView;
+            move=Vector2.zero;jump=false;pendingYaw=0;
+            hand.hud.ring.enabled=false;
+            hand.hud.idle.Progress();
+            mark.Inspect();
+        }
+
+        void EndInspection()
+        {
+            if(!Inspecting)return;
+            view.localRotation=restingView;
+            lens.fieldOfView=normalFov;
+            hand.hud.ring.enabled=true;
+            hand.hud.prompt="";
+            zoom=0;reading=null;leavingMark=false;
+        }
+
+        void ReadMark()
+        {
+            if(!reading || !reading.isActiveAndEnabled || input["Interact"].WasPressedThisFrame() ||
+                Keyboard.current?.escapeKey.wasPressedThisFrame==true ||
+                Mouse.current?.rightButton.wasPressedThisFrame==true ||
+                (reading.transform.position-view.position).sqrMagnitude>15)leavingMark=true;
+            if(!reading || (leavingMark && zoom<=Time.deltaTime*5)){EndInspection();return;}
+            zoom=Mathf.MoveTowards(zoom,leavingMark?0:1,Time.deltaTime*4.2f);
+            float t=Mathf.SmoothStep(0,1,zoom);
+            var aim=transform.InverseTransformDirection(reading.transform.position-view.position);
+            var up=Mathf.Abs(aim.normalized.y)>.995f?restingView*Vector3.up:Vector3.up;
+            view.localRotation=Quaternion.Slerp(restingView,Quaternion.LookRotation(aim,up),t);
+            float span=reading.transform.lossyScale.x*reading.size.x;
+            float fit=2*Mathf.Atan2(span*.66f,lens.aspect*aim.magnitude)*Mathf.Rad2Deg;
+            lens.fieldOfView=Mathf.Lerp(normalFov,Mathf.Clamp(fit,normalFov*.63f,normalFov*.94f),t);
+            hand.hud.prompt="[E] Закончить осмотр";
+        }
         [System.NonSerialized] public bool fallingThrough;
         [System.NonSerialized] public bool modal, inFlight;
         public void TurnGravity(Vector3 direction)
@@ -47,6 +93,7 @@ namespace Lab
 
         void Awake()
         {
+            lens=view.GetComponent<Camera>();
             surface=GetComponent<SurfaceDetector>();
             body = GetComponent<Rigidbody>();
             body.freezeRotation = true;
@@ -68,6 +115,7 @@ namespace Lab
 
         public void Respawn()
         {
+            EndInspection();
             hand.Drop();
             GetComponent<LevelLoader>().stats.retries++;
             climbing = false;
@@ -106,6 +154,7 @@ namespace Lab
 
         void Update()
         {
+            if(Inspecting){ReadMark();return;}
             if(modal){move=Vector2.zero;jump=false;return;}
             if (menu && menu.Loading) return;
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
@@ -165,7 +214,7 @@ namespace Lab
                     if(move.sqrMagnitude>.01f) body.linearVelocity=Vector3.MoveTowards(body.linearVelocity,walk+up*vertical,Time.fixedDeltaTime*6);
                 }
                 else body.linearVelocity = Vector3.ProjectOnPlane(walk, up) + up * vertical;
-                body.AddForce(-up * 9.81f, ForceMode.Acceleration);
+                body.AddForce(-up * (9.81f*gravityScale), ForceMode.Acceleration);
             }
             jump = false;
         }
