@@ -94,6 +94,13 @@ namespace Lab.Editor
             Shaft06();Stations06();
             var lever=Box("Main disconnect",new(-3.62f,1.27f,10.76f),new(.9f,1.25f,.52f),"Steel",room,true);
             var l=lever.AddComponent<Lidar>();l.player=player;l.gate=gate;l.door=door;l.observer=eye;
+            Box("Switch slot",new(-3.62f,1.18f,10.488f),new(.178f,.637f,.022f),"Ink",room);
+            foreach(int side in new[]{-1,1}){
+                Box("Slot lip",new(-3.62f+side*.104f,1.18f,10.48f),new(.026f,.66f,.031f),"Dark",room);
+                foreach(int end in new[]{-1,1})
+                    Box("Anchor",new(-3.62f+side*.39f,1.27f+end*.56f,10.484f),new(.055f,.055f,.034f),"Dark",room).transform.Rotate(0,0,45);
+            }
+            Glow(new(-4.43f,1.65f,10.13f),"Lamp",.77f,1.55f);
             l.handle=Obj("Handle",room,new(-3.62f,1.18f,10.48f)).transform;
             Box("Lever",new(0,0,-.15f),new(.13f,.13f,.34f),"Dark",l.handle);
             Box("Grip",new(0,0,-.37f),new(.51f,.135f,.145f),"Orange",l.handle);
@@ -109,16 +116,13 @@ namespace Lab.Editor
             var echo=Mat("EchoReturn","FFFFFF");echo.shader=Shader.Find("Laboratory/Echo");
             l.dots=Obj("Fan",room,Vector3.zero).AddComponent<EchoCloud>();l.dots.echo=echo;
             l.ring=Obj("Pulse",room,Vector3.zero).AddComponent<EchoCloud>();l.ring.echo=echo;
-            l.etched=new Material[2];
-            for(int i=0;i<2;i++){
-                var scratch=Mat("Afterimage"+i,"FFFFFF");
-                scratch.shader=Shader.Find("Laboratory/EchoEtching");
-                scratch.renderQueue=3050;
-                scratch.SetTexture("_Cuts",AssetDatabase.LoadAssetAtPath<Texture2D>(Root+"Art/Traces/Cuts"+(2+i)+".png"));
-                scratch.SetTextureScale("_Cuts",new(.497f,.497f));
-                scratch.SetTextureOffset("_Cuts",i==0?new(.501f,.001f):new(.001f,.501f));
-                l.etched[i]=scratch;
-            }
+            var scratch=Mat("Afterimage1","FFFFFF");
+            scratch.shader=Shader.Find("Laboratory/EchoEtching");
+            scratch.renderQueue=3050;
+            scratch.SetTexture("_Cuts",AssetDatabase.LoadAssetAtPath<Texture2D>(Root+"Art/Traces/Cuts3.png"));
+            scratch.SetTextureScale("_Cuts",new(.497f,.497f));
+            scratch.SetTextureOffset("_Cuts",new(.001f,.501f));
+            l.handInk=scratch;
             End();
         }
         void Shaft06(){
@@ -164,7 +168,6 @@ namespace Lab.Editor
         }
         void Stations06(){
             Box("Pump enclosure",new(-7.43f,-1.6f,2.78f),new(4.91f,3.3f,.37f),"Naval",room,true);
-            Box("Backing panel",new(-7.03f,-1.77f,2.54f),new(2.64f,2.06f,.12f),"Steel",room,true);
             Box("Pump roof",new(-7.48f,.23f,-.47f),new(4.98f,.39f,6.97f),"Steel",room,true);
             foreach(int s in new[]{-1,1}){
                 var pane=Box("Inspection pane",new(-5.13f,-1.46f,s*2.28f),new(.087f,2.92f,1.95f),"Glass",room,true);

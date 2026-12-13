@@ -17,7 +17,7 @@ namespace Lab
         public EchoCloud dots,ring;
         public TMPro.TMP_Text hud;
         public Material black;
-        public Material[] etched;
+        public Material handInk;
         public Renderer[] beacons;
         public Collider[] steel,glass;
         public bool dark,solved;
@@ -59,9 +59,8 @@ namespace Lab
                 r.sharedMaterials=cover;
             }
             foreach(var pair in cuts){
-                var mark=pair.Key.GetComponentInParent<Inscription>(true);
                 pair.Key.enabled=pair.Key.name=="Grooves";
-                if(pair.Key.enabled)pair.Key.sharedMaterial=etched[mark.cue=="inspect.06.warning"?0:1];
+                if(pair.Key.enabled)pair.Key.sharedMaterial=handInk;
             }
             RenderSettings.fog=false;dark=player.hand.scanning=true;
             hud.transform.parent.gameObject.SetActive(true);
@@ -154,7 +153,8 @@ namespace Lab
             }
             cloud.Send();
             foreach(var mark in marks){
-                if(mark.gameObject.activeSelf)continue;
+                // The lever remains the only interaction on the switch until power returns.
+                if(mark.gameObject.activeSelf||mark.cue=="inspect.06.wear")continue;
                 var v=mark.transform.position-origin;
                 if(v.sqrMagnitude>64||Vector3.Dot(v,mark.transform.forward)<=0)continue;
                 if(!radial&&Vector3.Dot(v.normalized,eye.forward)<.87f)continue;

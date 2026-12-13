@@ -39,6 +39,36 @@ namespace Lab.Editor
             return mat;
         }
 
+        void BreakerWear(Transform root,Lidar lidar)
+        {
+            var wear=Obj("Worn lever guide",root,lidar.transform.position+new Vector3(-.32f,-.09f,-.264f)).transform;
+            Mark(wear,"06.wear",new(.247f,.51f));
+            var dark=AssetDatabase.LoadAssetAtPath<Material>(Root+"Materials/M_Ink.mat");
+            var steel=Ink("Used_WallPanel");
+            // Several interrupted cuts with a fine highlight along the exposed metal.
+            var random=new System.Random(603);
+            for(int i=0;i<8;i++){
+                float start=-.253f+.19f*(float)random.NextDouble();
+                float end=.225f-.18f*(float)random.NextDouble();
+                float x=(float)random.NextDouble()*.103f-.047f;
+                float slope=(float)random.NextDouble()*.11f-.055f;
+                Vector3[] path=new Vector3[11];
+                for(int k=0;k<path.Length;k++){
+                    float y=Mathf.Lerp(start,end,k*.1f);
+                    path[k]=new(x+slope*y+.62f*y*y+.003f*(float)random.NextDouble(),y,0);
+                }
+                for(int edge=0;edge<=1;edge++){
+                    var line=Obj(edge==0?"Score":"Bare steel",wear,new(-.0021f*edge,0,-.0008f*edge)).AddComponent<LineRenderer>();
+                    line.useWorldSpace=false;line.alignment=LineAlignment.TransformZ;
+                    line.sharedMaterial=edge==0?dark:steel;
+                    line.widthCurve=new AnimationCurve(new Keyframe(0,.08f),new Keyframe(.34f,1),new Keyframe(.74f,.67f),new Keyframe(1,.04f));
+                    line.widthMultiplier=(edge==0?.0062f:.0026f)*(i%3==0?1.25f:.84f);
+                    line.positionCount=path.Length;line.SetPositions(path);
+                    line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+            }
+        }
+
         void HistoryMarks(int index)
         {
             if(index<1||index==7||index>8)return;
@@ -94,7 +124,7 @@ namespace Lab.Editor
                     var lidar=all.First(t=>t&&t.GetComponent<Lidar>()).GetComponent<Lidar>();
                     if(lidar.writing)Object.DestroyImmediate(lidar.writing);
                     lidar.writing=root.gameObject;
-                    Cut("06.warning",2,3,new(-7.03f,-1.84f,2.472f),new(0,0,3),1.86f,1.36f,.53f);
+                    BreakerWear(root,lidar);
                     Cut("06.hand",3,0,new(-6.352f,1.27f,9.89f),new(0,-90,-2),1.53f,1.22f);
                     break;
                 case 8:
