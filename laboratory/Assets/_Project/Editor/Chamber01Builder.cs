@@ -178,15 +178,6 @@ namespace Lab.Editor
             cam.allowHDR=true;cam.GetUniversalAdditionalCameraData().renderPostProcessing=true;
             pc.view=c.transform;
             var hand=pc.hand=c.AddComponent<Manipulator>();
-            var tool=Model("Shared/Manipulator",c.transform);
-            tool.transform.localPosition=new(.212f,-.162f,.36f);
-            tool.transform.localRotation=Quaternion.Euler(0,-12,0);
-            tool.transform.localScale=Vector3.one*.6f;
-            PrefabUtility.RecordPrefabInstancePropertyModifications(tool.transform);
-            hand.emitter=Find(tool,"EmitterGlow");
-            hand.beam=c.AddComponent<LineRenderer>();
-            hand.beam.positionCount=2;hand.beam.widthMultiplier=.012f;
-            hand.beam.sharedMaterial=palette["CyanGlow"];hand.beam.enabled=false;
             SetupHud(g,pc);
             return Save(g);
         }
@@ -219,7 +210,7 @@ namespace Lab.Editor
             var g=new GameObject("FillStation");
             var model=Model("Chamber01/FillStation",g.transform);
             var s=g.AddComponent<FillStation>();
-            s.wheel=Find(model,"ValveWheel");s.coupling=Find(model,"Coupling");
+            s.wheel=Handwheel(g,model);s.coupling=Find(model,"Coupling");
             s.tips=new[]{Find(model,"Coupling_Tip"),Find(model,"Coupling_Glow")}
                 .Where(t=>!t.IsChildOf(s.coupling)).ToArray();
             Collider(g,new(.5f,.36f,.5f),new(0,.18f,0),true);
@@ -228,7 +219,7 @@ namespace Lab.Editor
                 var control=t.gameObject.AddComponent<StationControl>();
                 control.station=s;control.valve=t==s.wheel;
                 var b=t.gameObject.AddComponent<BoxCollider>();
-                if (control.valve) b.size=Vector3.Max(b.size,Vector3.one*.32f);
+                if (control.valve) b.size=new(.5f,.5f,.19f);
             }
             var extension=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             extension.name="Wall feed";
@@ -238,8 +229,8 @@ namespace Lab.Editor
             extension.transform.localScale=new(.16f,.57f,.16f);
             extension.GetComponent<Renderer>().sharedMaterial=palette["Steel"];
             Object.DestroyImmediate(extension.GetComponent<Collider>());
-            s.gauge=Label(g.transform,"Установите куб",new(.93f,1.53f,0),.074f,Color.white,180);
-            Box("Station display",Vector3.forward*.1f,new(10.5f,2,.15f),"Ink",s.gauge.transform);
+            s.gauge=Label(g.transform,"Установите куб",new(.97f,1.62f,-.7f),.069f,Color.white,180);
+            Box("Station display",Vector3.forward*.1f,new(12.6f,2.7f,.15f),"Ink",s.gauge.transform);
             s.spray=Fx("Splash",g.transform,new(0,1.14f,0));
             return Save(g);
         }
@@ -324,22 +315,8 @@ namespace Lab.Editor
             // Stop the load slipping sideways while pushing through the opening.
             foreach(int i in new[]{-1,1})
                 Box("Guide",new(.82f*i,3.04f,3.84f),new(.08f,.08f,1.66f),"Orange",room,true);
-            foreach(int i in new[]{-1,1})
-            {
-                Box("Pit lining",new(i*1.075f,-2,2),new(.15f,4,2),"Dark",room,true);
-                Box("Pit lining",new(0,-2,2+i*1.075f),new(2,4,.15f),"Dark",room,true);
-                Box("Pit strip",new(i*.99f,-3.5f,2),new(.025f,.045f,2),"CyanGlow",room);
-            }
-            Box("Pit floor",new(0,-4.1f,2),new(2,.2f,2),"Floor",room,true);
-            var exit=Obj("Exit to Chamber02",null,new(0,-3.28f,2));
-            Collider(exit,new(2,1.42f,2),default,true);
-            exit.AddComponent<LevelExit>();
-            Box("Lesson header",new(0,6.78f,6.87f),new(9.2f,1.38f,.06f),"Dark",room);
-            Box("Header light",new(0,6.13f,6.82f),new(9.15f,.025f,.018f),"CyanGlow",room);
-            Label(room,"01",new(-3.5f,6.79f,6.81f),.88f,Color.white);
-            Label(room,"m=ρ·V  /  E=m·g·h",new(.98f,6.78f,6.8f),.365f,Color.white);
-            Box("Threshold",new(4.85f,2.05f,2),new(.06f,.94f,3.55f),"Dark",room);
-            Label(room,"E ≥ 18 кДж",new(4.8f,2.05f,2),.38f,new Color(1,.68f,.15f),90);
+            DeepShaft();
+            ProcessHall();
             for(int i=0;i<9;i++)
                 Box("Tally",new(-4.91f,1.55f,-4.4f+i*.065f),new(.018f,.29f,.016f),"Ink",room)
                     .transform.Rotate(i==4? -65:5+i,0,0);
@@ -348,11 +325,6 @@ namespace Lab.Editor
                 Box("Balcony support",new(2.75f,1.38f,3.3f+i*3.2f),new(.26f,2.76f,.26f),"Dark",room,true);
                 Box("Support light",new(2.75f,1.88f,3.16f+i*3.2f),new(.07f,1.5f,.02f),"CyanGlow",room);
             }
-            Box("Dock instructions",new(2.01f,4.55f,6.84f),new(2.91f,.99f,.06f),"Dark",room);
-            Label(room,"E   /   ЗАПРАВКА",new(2.01f,4.74f,6.8f),.155f,Color.cyan);
-            Label(room,"E на кубе — снять фиксатор",new(2.01f,4.4f,6.8f),.112f,Color.white);
-            Box("Height marker",new(-4.86f,2.7f,.8f),new(.05f,1.08f,2.5f),"Dark",room);
-            Label(room,"↑   3 м",new(-4.8f,2.7f,.8f),.42f,Color.cyan,-90);
             foreach(var t in room.GetComponentsInChildren<Transform>()) t.gameObject.isStatic=true;
         }
 
@@ -400,11 +372,11 @@ namespace Lab.Editor
         void Lighting()
         {
             RenderSettings.ambientMode=AmbientMode.Flat;
-            RenderSettings.ambientLight=new Color(.54f,.62f,.72f);
+            RenderSettings.ambientLight=new Color(.33f,.43f,.56f);
             RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Exponential;
-            RenderSettings.fogDensity=.012f;RenderSettings.fogColor=new Color(.65f,.76f,.85f);
+            RenderSettings.fogDensity=.008f;RenderSettings.fogColor=new Color(.009f,.019f,.036f);
             var sun=Obj("Soft key",null,new(0,8,0)).AddComponent<Light>();
-            sun.type=LightType.Directional;sun.intensity=.55f;sun.shadows=LightShadows.Soft;
+            sun.type=LightType.Directional;sun.intensity=.36f;sun.shadows=LightShadows.Soft;
             sun.transform.rotation=Quaternion.Euler(53,-34,0);
             foreach(int x in new[]{-2,2})
             foreach(int z in new[]{-3,4})
@@ -412,7 +384,7 @@ namespace Lab.Editor
                 foreach(var part in Kit("HangingLamp",new(x,9,z)).GetComponentsInChildren<Transform>())
                     part.gameObject.isStatic=true;
                 var lamp=Obj("Cool light",null,new(x,7.57f,z)).AddComponent<Light>();
-                lamp.type=LightType.Point;lamp.range=13;lamp.intensity=x==2&&z==-3?6:24;
+                lamp.type=LightType.Point;lamp.range=13;lamp.intensity=x==2&&z==-3?4:14;
                 lamp.color=new Color(.83f,.93f,1);
                 if(x==-2&&z==-3)lamp.gameObject.AddComponent<FlickerLight>().lamp=lamp;
                 Fx("Dust",room,lamp.transform.position);
@@ -457,15 +429,15 @@ namespace Lab.Editor
             inspected.Clear();
             Materials();
             Style();
-            var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);
+            if(SceneManager.GetActiveScene().isDirty)throw new System.Exception("Save scene before building");
+            var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             SceneManager.SetActiveScene(scene);
-            try
             {
-                BuildLibrary();
+                // Preserve the shared kit library, which is used in the other chambers.
                 Architecture();
                 Lighting();
-                var player=Place(Player(),new(-.84f,.045f,-5.96f)).GetComponent<PlayerController>();
-                Dress(player,1,"МАССА И ВЫСОТА","Поставьте куб на станцию наверху. Наполните его и столкните на плиту.");
+                var player=Place(Player(),new(-.42f,.045f,-5.96f)).GetComponent<PlayerController>();
+                Dress(player,1,"МАССА И ВЫСОТА","Сколько энергии получит груз при падении с трёх метров?");
                 var voice=player.GetComponent<AIVoice>();
                 Place(Cube(),new(-2,.035f,-2.36f),180);
                 var station=Place(Station(),new(0,3,5.04f),180).GetComponent<FillStation>();
@@ -482,23 +454,18 @@ namespace Lab.Editor
                     PrefabUtility.RecordPrefabInstancePropertyModifications(part);
                 }
                 var watch=eye.AddComponent<Observer>();watch.head=Find(eye,"Head");watch.lens=Find(eye,"Lens");
-                var observer=Place(Save(eye),new(.4f,8.96f,2.1f));
+                var observer=Place(Save(eye),new(2.85f,5.9f,.75f));
                 var logic=new GameObject("Lesson 01").AddComponent<Chamber01>();
                 logic.player=player;logic.slab=Slab(player,voice);
                 var intro=logic.gameObject.AddComponent<ChamberIntro>();
                 intro.head=Find(observer,"Head");intro.lens=Find(observer,"Lens");
                 intro.player=player.view;intro.voice=voice;intro.slab=logic.slab;
                 AssetDatabase.SaveAssets();
-                if(previous.isLoaded) EditorSceneManager.CloseScene(previous,true);
                 if(!EditorSceneManager.SaveScene(scene,Path)) throw new System.IO.IOException(Path);
                 Selection.activeObject=player.gameObject;
                 Debug.Log("Chamber01 built and saved.");
             }
-            catch
-            {
-                if(previous.isLoaded) EditorSceneManager.CloseScene(scene,true);
-                throw;
-            }
+
         }
     }
 }

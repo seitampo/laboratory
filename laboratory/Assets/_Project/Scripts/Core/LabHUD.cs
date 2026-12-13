@@ -26,8 +26,8 @@ namespace Lab
             ring.color=string.IsNullOrEmpty(prompt)?new Color(1,1,1,.45f):Color.cyan;
             ring.transform.localScale=Vector3.one*(string.IsNullOrEmpty(prompt)?1:1.35f);
             banner.alpha=Mathf.Clamp01((start+2.6f-Time.time)/.6f);
-            if(tracked && tracked.linearVelocity.sqrMagnitude>.01f)last=Time.time;
-            bool show=tracked && Time.time-last<2;
+            if(tracked && tracked.gameObject.activeInHierarchy && tracked.linearVelocity.sqrMagnitude>.01f)last=Time.time;
+            bool show=tracked && tracked.gameObject.activeInHierarchy && Time.time-last<1.1f;
             values.transform.parent.gameObject.SetActive(show);
             if(show){
                 float m=tracked.mass,v=tracked.linearVelocity.magnitude;

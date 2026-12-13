@@ -8,7 +8,7 @@ namespace Lab
         public TMPro.TMP_Text[] labels;
         public TMPro.TMP_Text heading;
         public UnityEngine.Audio.AudioMixer mixer;
-        public Transform fly;
+        public Transform fly,iris,rotor;
         public PlayerController player;
         public GameObject panel;
         readonly string[] volume={"Music","SFX","Voice"};
@@ -36,8 +36,14 @@ namespace Lab
         }
         void Update(){
             if(fly){
-                fly.position=new Vector3(Mathf.Sin(Time.time*.15f)*.75f,1.8f+.17f*Mathf.Sin(Time.time*.28f),-4.4f);
-                fly.LookAt(new Vector3(-1.8f,2,3.7f));
+                float t=Time.unscaledTime;
+                fly.position=new Vector3(.105f*Mathf.Sin(t*.24f),2.1f+.045f*Mathf.Sin(t*.39f),-5);
+                var mouse=Mouse.current?.position.ReadValue()??new Vector2(Screen.width,Screen.height)*.5f;
+                float x=Mathf.Clamp(mouse.x/Screen.width-.5f,-.5f,.5f);
+                float y=Mathf.Clamp(mouse.y/Screen.height-.5f,-.5f,.5f);
+                if(iris)iris.localRotation=Quaternion.Slerp(iris.localRotation,
+                    Quaternion.Euler(-7+10*y+1.5f*Mathf.Sin(t*.73f),23-13*x,-9),Time.unscaledDeltaTime*3);
+                if(rotor)rotor.localRotation=Quaternion.Euler(0,0,t*5);
                 if(Keyboard.current?.escapeKey.wasPressedThisFrame==true)Show(0);}
         }
         void Row(int i,string title,bool enable=true){
@@ -46,18 +52,18 @@ namespace Lab
         public void Show(int id){
             panel.SetActive(true);page=id;
             foreach(var row in rows)row.gameObject.SetActive(false);
-            heading.text=id==1?"НАСТРОЙКИ":id==2?"КАМЕРЫ":player?"ПАУЗА":"Laboratory <color=#38DCFF>Δ</color>";
+            heading.text=id==1?"НАСТРОЙКИ":id==2?"КАМЕРЫ":player?"ПАУЗА":"LABORATORY <color=#38DCFF>Δ</color>";
             if(id==1){
                 for(int i=0;i<3;i++)Row(i,volume[i]+"     "+PlayerPrefs.GetInt(volume[i],80)+" %");
                 Row(3,$"Чувствительность     {Sensitivity:0.00}");Row(4,Full?"Полный экран":"В окне");
                 Row(5,widths[Resolution]+" × "+widths[Resolution]*9/16);Row(6,"Назад");
             }else if(id==2){
-                for(int i=1;i<=6;i++)Row(i-1,"Камера  "+i.ToString("00"),Debug.isDebugBuild||Application.isEditor||i<=PlayerPrefs.GetInt("opened",1));
+                for(int i=1;i<=6;i++)Row(i-1,new[]{"Масса и высота","Притяжение","Трение и упругость","Импульс","Свет","Эхо"}[i-1],Debug.isDebugBuild||Application.isEditor||i<=PlayerPrefs.GetInt("opened",1));
                 Row(6,"Назад");
             }else if(player){
                 Row(0,"Продолжить");Row(1,"Начать камеру заново");Row(2,"Пропустить камеру");Row(3,"Настройки");Row(4,"В меню");
             }else{
-                Row(0,"Начать");Row(1,"Продолжить",Application.CanStreamedLevelBeLoaded(PlayerPrefs.GetString("lastChamber","_")));Row(2,"Выбор камеры");Row(3,"Настройки");Row(4,"Выход");}
+                Row(0,"Новая игра");Row(1,"Продолжить",Application.CanStreamedLevelBeLoaded(PlayerPrefs.GetString("lastChamber","_")));Row(2,"Выбор камеры");Row(3,"Настройки");Row(4,"Выход");}
         }
         public void Click(int i){
             if(!rows[i].interactable)return;

@@ -17,6 +17,8 @@ namespace Lab
         void FixedUpdate()
         {
             if (body.position.y >= -10) return;
+            var lesson = FindAnyObjectByType<Chamber01>();
+            if (lesson && lesson.slab && !lesson.slab.gameObject.activeSelf) { gameObject.SetActive(false); return; }
             if (station) station.Release();
             body.position = start;
             body.rotation = orientation;

@@ -47,9 +47,9 @@ namespace Lab
             if (viewer)
             {
                 gauge.gameObject.SetActive((viewer.position - transform.position).sqrMagnitude < 25);
-                gauge.transform.rotation = viewer.rotation;
+                
             }
-            gauge.text = docked ? $"{docked.fill * 100:F0}%   ·   {docked.body.mass:F0} кг" : "Установите куб";
+            gauge.text = docked ? $"{docked.fill * 100:F0}%   ·   {docked.body.mass:F0} кг" : "0 %    ·    — кг";
         }
 
         public void Release()
@@ -65,7 +65,7 @@ namespace Lab
         {
             if (!docked || docked.fill >= 1) return;
             if(!spray.isPlaying){ spray.Play(); Sfx.Play("water"); }
-            wheel.Rotate(Vector3.up, 150 * Time.deltaTime);
+            wheel.Rotate(Vector3.forward, 150 * Time.deltaTime, Space.Self);
             docked.SetFill(docked.fill + .15f * Time.deltaTime);
         }
     }

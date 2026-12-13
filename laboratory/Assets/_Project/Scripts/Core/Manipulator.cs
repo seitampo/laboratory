@@ -6,20 +6,18 @@ namespace Lab
 {
     public class Manipulator : MonoBehaviour
     {
-        public Transform emitter;
-        public LineRenderer beam;
         public LabHUD hud;
         Rigidbody held;
         PlayerController player;
         [System.NonSerialized] public bool scanning;
         public Rigidbody Held=>held;
         bool pushing, cancelled;
-        const string Heavy = "Слишком тяжело: можно только толкать  ·  Удерживайте ЛКМ";
+        const string Heavy = "ЛКМ — толкать  ·  удерживайте";
         void Awake() => player = GetComponentInParent<PlayerController>();
         public void Drop()
         {
             held = null;
-            beam.enabled = pushing = false;
+            pushing = false;
         }
         public void Aim(InputAction attack, InputAction use)
         {
@@ -46,7 +44,7 @@ namespace Lab
                     Drop();
                     return "";
                 }
-                return "ЛКМ / ПКМ — отпустить   ·   E — бросить";
+                return "ЛКМ — отпустить     E — бросить";
             }
             if (!Physics.Raycast(transform.position,transform.forward,out var hit,4,
                 Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) return "";
@@ -66,13 +64,12 @@ namespace Lab
                 held = body;
                 hud.idle.Progress(); Sfx.Play("grab");
                 pushing = heavy;
-                beam.enabled = true;
             }
             return (heavy ? Heavy : "ЛКМ — взять") + (message.Length > 0 ? "    " + message : "");
         }
         void FixedUpdate()
         {
-            if (!held || held.isKinematic) return;
+            if (!held || held.isKinematic) { Drop(); return; }
             Vector3 offset = held.worldCenterOfMass - transform.position;
             if (offset.sqrMagnitude > 25) { Drop(); return; }
             var up = -player.gravityDir.normalized;
@@ -92,12 +89,6 @@ namespace Lab
                 carry += up * Mathf.Max(0, 2.02f-ground.distance);
             Vector3 delta = carry - offset;
             held.linearVelocity = Vector3.ClampMagnitude(delta * 12,10);
-        }
-        void LateUpdate()
-        {
-            if (!held || held.isKinematic) { Drop(); return; }
-            beam.SetPosition(0,emitter.position);
-            beam.SetPosition(1,held.worldCenterOfMass);
         }
     }
 }

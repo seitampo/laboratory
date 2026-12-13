@@ -129,17 +129,17 @@ namespace Lab.Editor
             var panel=Plate(canvas,"Hint",.135f,690,54);
             var key=Plate(panel,"Key",.5f,42,40);key.anchoredPosition=new(-316,0);
             hud.key=UI(key,"Action",new(40,38),.5f,semi,22);
-            hud.hint=UI(panel,"Hint text",new(610,50),.5f,semi,23);
+            hud.hint=UI(panel,"Hint text",new(610,50),.5f,semi,20);
             hud.hint.rectTransform.anchoredPosition=new(22,0);
             panel.gameObject.SetActive(false);
-            hud.banner=Rect("Intro",canvas,new(800,152),.77f).gameObject.AddComponent<CanvasGroup>();
-            hud.title=UI(hud.banner.transform,"Number",new(760,85),.69f,bold,64);
-            hud.lesson=UI(hud.banner.transform,"Lesson",new(760,44),.23f,regular,30);
-            hud.title.color=hud.lesson.color=new Color(.1f,.17f,.23f);
-            hud.banner.gameObject.AddComponent<Image>().color=new Color(.92f,.97f,1,.87f);
-            var values=Plate(canvas,"Telemetry",.52f,202,124);
-            values.anchorMin=values.anchorMax=new(.99f,.52f);values.anchoredPosition=new(-111,0);
-            hud.values=UI(values,"Readout",new(185,110),.5f,mono,21);
+            hud.banner=Rect("Intro",canvas,new(362,86),.875f).gameObject.AddComponent<CanvasGroup>();
+            hud.title=UI(hud.banner.transform,"Number",new(320,42),.69f,semi,30);
+            hud.lesson=UI(hud.banner.transform,"Lesson",new(320,30),.27f,mono,17);
+            hud.title.color=Color.white;hud.lesson.color=new Color(.3f,.86f,1);
+            hud.banner.gameObject.AddComponent<Image>().color=new Color(.02f,.045f,.07f,.86f);
+            var values=Plate(canvas,"Telemetry",.52f,168,94);
+            values.anchorMin=values.anchorMax=new(.01f,.12f);values.anchoredPosition=new(100,0);
+            hud.values=UI(values,"Readout",new(146,86),.5f,mono,16);
             hud.values.alignment=TextAlignmentOptions.Left;values.gameObject.SetActive(false);
             hud.pause=UI(Plate(canvas,"Pause",.5f,480,106),"Pause text",new(460,90),.5f,bold,24,"ПАУЗА    /    ESC — продолжить");
             hud.pause.transform.parent.gameObject.SetActive(false);
@@ -251,13 +251,9 @@ namespace Lab.Editor
             probe.mode=UnityEngine.Rendering.ReflectionProbeMode.Realtime;
             probe.refreshMode=UnityEngine.Rendering.ReflectionProbeRefreshMode.OnAwake;
             if(id!=1)return;
-            Spawn("Props/Chair",room,new(4,.02f,-4));
-            Spawn("Props/Papers",room,new(3.6f,.02f,-4.2f));
             Spawn("Props/Crate",room,new(-4,.01f,5));
             Spawn("Props/Monitor",room,new(-4,.71f,5));
             Spawn("Props/Cable",room,new(-4,.02f,4));
-            Spawn("Props/Ball",null,new(3,.17f,-4));
-            Spawn("Props/MiniCube",null,new(-4,.16f,3));
             foreach(int side in new[]{-1,1})
             {
                 Box("Scuff",new(4.913f*side,.24f,4),new(.01f,.45f,3),"Grime",room);

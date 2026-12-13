@@ -15,6 +15,7 @@ namespace Lab
         float turnTime;
         Quaternion turnStart,turnEnd;
         public bool preserveAir;
+        [System.NonSerialized] public bool fallingThrough;
         [System.NonSerialized] public bool modal, inFlight;
         public void TurnGravity(Vector3 direction)
         {
@@ -117,7 +118,7 @@ namespace Lab
         void FixedUpdate()
         {
             if(inFlight){body.AddForce(gravityDir*9.81f,ForceMode.Acceleration);return;}
-            if (body.position.y < -10) { Respawn(); return; }
+            if (body.position.y < -10 && !fallingThrough) { Respawn(); return; }
             Vector3 up = -gravityDir.normalized;
             if(turnTime>0)
             {

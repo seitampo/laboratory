@@ -21,7 +21,7 @@ namespace Lab
         {
             var from=transform.position;
             for(float t=0;t<1;t+=Time.deltaTime*4){
-                transform.position=Vector3.Lerp(from,manager.player.hand.emitter.position,t);
+                transform.position=Vector3.Lerp(from,manager.player.view.TransformPoint(0,-.34f,.48f),t);
                 yield return null;
             }
             gameObject.SetActive(false);

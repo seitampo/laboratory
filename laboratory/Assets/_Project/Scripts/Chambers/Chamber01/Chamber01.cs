@@ -18,8 +18,27 @@ namespace Lab
         }
         void FixedUpdate()
         {
-            if (slab && slab.gameObject.activeSelf && player.transform.position.y < -1)
-                player.Respawn();
+            if (!slab || player.transform.position.y >= -1) return;
+            if (slab.gameObject.activeSelf) { player.Respawn(); return; }
+            if (player.fallingThrough) return;
+            player.fallingThrough = true;
+            player.hand.Drop();
+            player.modal = true;
+            StartCoroutine(Descend());
+        }
+        System.Collections.IEnumerator Descend()
+        {
+            var view = player.view;
+            var look = view.localRotation;
+            while (player.transform.position.y > -16)
+            {
+                float depth = -player.transform.position.y;
+                view.localRotation = Quaternion.Slerp(look, Quaternion.Euler(76,0,0), Mathf.SmoothStep(0,1,depth/8));
+                RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, Color.black, .18f);
+                RenderSettings.fogDensity = .03f + .012f * depth;
+                yield return null;
+            }
+            player.fader.Transition(()=>UnityEngine.SceneManagement.SceneManager.LoadScene("Chamber02"));
         }
     }
 }
