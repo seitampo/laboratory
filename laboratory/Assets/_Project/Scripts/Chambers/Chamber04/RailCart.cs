@@ -1,11 +1,11 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 namespace Lab
 {
-    public class RailCart : Interactable
+    public sealed class RailCart : Interactable
     {
-        public override string Hint=>"Передать импульс";
-        public override void Use(bool pressed){
-            if(pressed){GetComponent<Rigidbody>().AddForce(Vector3.right*520,ForceMode.Impulse);Sfx.Play("push");}}
+        public Launcher system;
+        public bool swap;
+        public override string Hint=>system.ready||system.running?"":swap?"Поменять тележки местами":"Разогнать первую тележку";
+        public override void Use(bool pressed){if(pressed)system.TestRail(swap);}
     }
 }

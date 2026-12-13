@@ -83,12 +83,12 @@ namespace Lab.Editor
                     Cut("03.flee",0,3,new(-2.16f,8.29f,19.69f),new(0,0,4),1.38f,1.03f,.43f);
                     break;
                 case 4:
-                    Cut("04.count",2,0,new(-2,1.14f,-13.867f),new(0,180,-3),1.37f,1.12f);
+                    Cut("04.count",2,0,new(-2,1.14f,-17.867f),new(0,180,-3),1.37f,1.12f);
                     Cut("04.loop",1,1,new(6.867f,.93f,9),new(0,90,8),.76f,.78f);
                     break;
                 case 5:
-                    Cut("05.glass",2,1,new(-7.867f,1.54f,7),new(0,-90,1),1.72f,1.42f,.32f);
-                    Cut("05.watched",2,2,new(3,1.01f,-11.867f),new(0,180,5),1.53f,1.14f,.36f);
+                    Cut("05.glass",2,1,new(5.18f,3.91f,5.786f),new(0,0,1),1.53f,1.36f,.69f);
+                    Cut("05.watched",2,2,new(2.83f,1.39f,-1.23f),new(0,180,5),1.53f,1.14f,.36f);
                     break;
                 case 6:
                     var lidar=all.First(t=>t&&t.GetComponent<Lidar>()).GetComponent<Lidar>();
