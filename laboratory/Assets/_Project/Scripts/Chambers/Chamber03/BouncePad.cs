@@ -1,30 +1,28 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 namespace Lab
 {
-    public class BouncePad : MonoBehaviour
+    public sealed class BouncePad : MonoBehaviour
     {
-        public float speed=8.4f;
-        public ParticleSystem trail;
-        public int count;
-        float cooldown;
-        void OnTriggerEnter(Collider other){
-            var p=other.GetComponent<PlayerController>();if(!p)return;
-            var body=p.GetComponent<Rigidbody>();var v=body.linearVelocity;
-            if(v.y>0||Time.time<cooldown||body.position.y<transform.position.y-.45f)return;
-            cooldown=Time.time+.8f;
-            count++;body.linearVelocity=new(v.x,speed,v.z);p.Shake();Sfx.Play("bounce");
-            trail.transform.SetParent(p.transform,false);trail.transform.localPosition=Vector3.zero;trail.Play();
-            StartCoroutine(Apex(p));
+        public Transform plate;
+        public float halfWidth=1.56f,halfDepth=1.09f;
+        public bool angled;
+        public Light pulse;
+        float impact=-10,home;
+        void Awake()=>home=plate.localPosition.y;
+        public Vector3 Rebound(Vector3 incoming)
+        {
+            impact=Time.time;
+            if(angled)return new Vector3(incoming.x,6.15f,-5.9f);
+            incoming.y=Mathf.Clamp(-incoming.y*.965f,5.88f,6.35f);
+            return incoming;
         }
-        System.Collections.IEnumerator Apex(PlayerController p){
-            yield return new WaitForSeconds(speed/9.81f-.1f);
-            while(Time.timeScale==0)yield return null;
-            Time.timeScale=.6f;
-            for(float t=0;t<.3f;t+=Time.deltaTime/.6f){
-                yield return null;
-                p.view.localRotation*=Quaternion.Euler(0,0,4*Mathf.Sin(t*10.47f));}
-            if(Time.timeScale>0)Time.timeScale=1;trail.Stop();
+        void Update()
+        {
+            float t=Time.time-impact;
+            var local=plate.localPosition;
+            local.y=home-.12f*Mathf.Sin(Mathf.Clamp01(t/.26f)*Mathf.PI);
+            plate.localPosition=local;
+            pulse.intensity=2.4f+7*Mathf.Exp(-8*t);
         }
     }
 }

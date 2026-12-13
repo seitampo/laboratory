@@ -182,6 +182,47 @@ namespace Lab.Editor
                 }
             }
 
+            public void Frozen()
+            {
+                for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                    float r=N(x*.014f,y*.009f);
+                    float cloudy=Mathf.Clamp01(1.4f*r+.38f*N(x*.054f,y*.022f)-.61f);
+                    float edge=1-Mathf.Clamp01(Mathf.Min(x,w-x)/69f);
+                    float frost=edge*(.61f+.35f*N(x*.12f,y*.1f));
+                    var color=Color.Lerp(new(.17f,.41f,.55f),new(.64f,.87f,.98f),cloudy);
+                    pixels[Index(x,y)]=Color.Lerp(color,Color.white,frost+.14f*R());
+                }
+                for(int i=0;i<1050;i++){
+                    float x=R()*w,y=R()*h;
+                    Stroke(new(.87f,.98f,1,.66f),.22f+R()*.75f,x,y,x-1,y+R()*R()*29);
+                }
+                for(int i=0;i<24;i++){
+                    float x=i%2==0?0:w,y=R()*h;
+                    float a=(i%2==0?1:-1)*(7+R()*15),b=(R()-.5f)*35;
+                    for(int j=0;j<4+i%9;j++){
+                        float u=x+a+R()*10-5,v=y+b+R()*21-10;
+                        Stroke(new(.15f,.33f,.52f),1.45f,x,y+1,u,v+1);
+                        Stroke(new(.92f,1,1),1.13f,x,y,u,v);
+                        if(R()<.36f)Stroke(new(.67f,.89f,1),.79f,u,v,u+a*.55f,v-b,u+a*1.8f,v-b*2.15f);
+                        x=u;y=v;
+                    }
+                }
+            }
+            public void Syrup()
+            {
+                for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                    float curl=N(x*.021f,y*.006f);
+                    float a=N(x*.045f+curl*2,y*.003f);
+                    var c=Color.Lerp(new(.52f,.165f,.018f),new(1,.71f,.22f),Mathf.Clamp01(a*1.45f-.23f));
+                    float rim=Mathf.Pow(Mathf.Clamp01(1-Mathf.Abs(a-.66f)*21),3);
+                    pixels[Index(x,y)]=Color.Lerp(c,new(1,.92f,.64f),rim*.72f);
+                }
+                for(int i=0;i<430;i++){
+                    float x=R()*w,y=R()*h,r=.7f+R()*R()*4;
+                    Stroke(new(.67f,.3f,.04f),r,x,y,x+1,y+2);
+                    Stroke(new(1,.92f,.55f),r*.52f,x,y-r*.45f,x+1,y-r*.54f);
+                }
+            }
             public void Weather(bool metal)
             {
                 for(int y=0;y<h;y++)

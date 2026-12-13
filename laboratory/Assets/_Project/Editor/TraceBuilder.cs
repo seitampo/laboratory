@@ -29,7 +29,7 @@ namespace Lab.Editor
                 var l=all.Select(t=>t.GetComponent<Lidar>()).First(t=>t);
                 Mark(l.writing.transform,"06.warning",new(9,1.45f));
             }
-            if(index==2)return;
+            if(index==2||index==3)return;
             var parent=roots.First(g=>g.name.Contains("Architecture")).transform;
             var cuts=all.Where(t=>t && t.name=="Tally").ToArray();
             if(cuts.Length>=3 && !parent.Find("Recorded attempts")){
