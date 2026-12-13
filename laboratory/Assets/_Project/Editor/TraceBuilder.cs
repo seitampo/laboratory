@@ -94,8 +94,8 @@ namespace Lab.Editor
                     var lidar=all.First(t=>t&&t.GetComponent<Lidar>()).GetComponent<Lidar>();
                     if(lidar.writing)Object.DestroyImmediate(lidar.writing);
                     lidar.writing=root.gameObject;
-                    Cut("06.warning",2,3,new(0,1.6f,-6.24f),Vector3.zero,2.73f,1.95f,.53f);
-                    Cut("06.hand",3,0,new(7.867f,1.27f,7),new(0,90,-2),1.53f,1.22f);
+                    Cut("06.warning",2,3,new(-7.03f,-1.84f,2.472f),new(0,0,3),1.86f,1.36f,.53f);
+                    Cut("06.hand",3,0,new(-6.352f,1.27f,9.89f),new(0,-90,-2),1.53f,1.22f);
                     break;
                 case 8:
                     Cut("finale.exit",3,1,new(-4.867f,.92f,-3),new(0,-90,-4),1.27f,.95f);
