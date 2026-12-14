@@ -30,7 +30,7 @@ namespace Lab
         const int Home=0,Options=1,Levels=2,Restart=3;
         int page, selected, returnIndex;
         bool loading, dirty;
-        float opened, repeat;
+        float opened, repeat, idleSince;
         public bool InSubmenu=>panel.activeSelf && page!=Home;
         public bool Loading=>loading;
         public static float Sensitivity=>PlayerPrefs.GetFloat("mouse",.12f);
@@ -78,6 +78,7 @@ namespace Lab
                 }
                 Show(Home);
                 StartCoroutine(Reveal());
+                Narrator.Say("menu");
             }
             foreach(var key in Volume)ApplyVolume(key);
         }
@@ -114,7 +115,10 @@ namespace Lab
         public void Focus(int i)
         {
             if(loading || !rows[i].gameObject.activeSelf || !rows[i].button.interactable)return;
+            if(!pauseMenu && page==Home && i==4 && selected!=4 && Application.isPlaying)Narrator.Say("vo_menu_quit_01");
+            if(selected!=i && Application.isPlaying)LabAudio.Play("ui_hover");
             selected=i;
+            idleSince=Time.unscaledTime;
             if(backdrop)backdrop.Selection(i,page);
         }
 
@@ -136,6 +140,7 @@ namespace Lab
         void Update()
         {
             if(!panel.activeSelf || loading)return;
+            if(!pauseMenu && Time.unscaledTime-idleSince>40){idleSince=float.PositiveInfinity;Narrator.Say("vo_menu_idle");}
             float enter=Mathf.SmoothStep(0,1,(Time.unscaledTime-opened)/.2f);
             content.alpha=enter;
             layout.anchoredPosition=new Vector2((enter-1)*19,0);
@@ -258,7 +263,14 @@ namespace Lab
             Focus(returning && rows[returnIndex].button.interactable?returnIndex:first);
             foreach(var row in rows)if(row.gameObject.activeSelf)row.Paint(row.index==selected,true);
             opened=Application.isPlaying?Time.unscaledTime:0;
-            if(Application.isPlaying)content.alpha=.08f;
+            if(Application.isPlaying)
+            {
+                content.alpha=.08f;
+                if(id==Options)Narrator.Say("vo_menu_settings");
+                else if(id==Levels)Narrator.Say("vo_menu_select");
+                else if(id==Restart)Narrator.Say("vo_menu_newgame");
+                else if(pauseMenu && !returning)Narrator.Say("pause");
+            }
         }
 
         public void Back()=>Show(Home);
@@ -281,7 +293,11 @@ namespace Lab
             if(page!=Options)return;
             Focus(i);
             int n=Mathf.RoundToInt(value);
-            if(i<3){PlayerPrefs.SetInt(Volume[i],n);ApplyVolume(Volume[i]);}
+            if(i<3)
+            {
+                if(i==2 && n<PlayerPrefs.GetInt(Volume[i],80))Narrator.Say("vo_menu_voice_down");
+                PlayerPrefs.SetInt(Volume[i],n);ApplyVolume(Volume[i]);
+            }
             else
             {
                 PlayerPrefs.SetFloat("mouse",n*.01f);
@@ -310,18 +326,20 @@ namespace Lab
         {
             if(loading || !rows[i].gameObject.activeSelf || !rows[i].button.interactable)return;
             Focus(i);
+            LabAudio.Play("ui_click");
             if(page==Options)
             {
                 if(i==6)Back();else Adjust(i,1);
                 return;
             }
-            if(page==Levels){if(i==6)Back();else Load("Chamber0"+(i+1));return;}
+            if(page==Levels){if(i==6)Back();else{Narrator.Say("vo_gen_select_jump");Load("Chamber0"+(i+1));}return;}
             if(page==Restart){if(i==0)Back();else NewGame();return;}
             if(i==3){Show(Options);return;}
             if(pauseMenu)
             {
                 if(i==0){player.Pause(false);return;}
-                if(i==2){player.Pause(false);player.GetComponent<LevelLoader>().LoadNext();return;}
+                if(i==2){Narrator.Say("skip");player.Pause(false);player.GetComponent<LevelLoader>().LoadNext();return;}
+                if(i==1)Narrator.Say("restart");
                 Load(i==1?SceneManager.GetActiveScene().name:"MainMenu");
                 return;
             }
@@ -333,8 +351,16 @@ namespace Lab
                     break;
                 case 1:Load(Saved);break;
                 case 2:Show(Levels);break;
-                case 4:Application.Quit();break;
+                case 4:StartCoroutine(Quit());break;
             }
+        }
+
+        IEnumerator Quit()
+        {
+            loading=true;
+            Narrator.Say("vo_menu_quit_02");
+            yield return new WaitForSecondsRealtime(2.4f);
+            Application.Quit();
         }
 
         void NewGame()

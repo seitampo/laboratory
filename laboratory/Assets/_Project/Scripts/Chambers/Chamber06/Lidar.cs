@@ -80,6 +80,7 @@ namespace Lab
             const int samples=800;
             var cloud=dots;
             cloud.Begin();pulses++;
+            if(pulses%3==1)LabAudio.Play("lidar",.8f);
             Transform eye=player.view;
             var origin=eye.position;
             float phase=pulses*1.773f;

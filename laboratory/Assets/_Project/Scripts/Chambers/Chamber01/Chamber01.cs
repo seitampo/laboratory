@@ -24,7 +24,8 @@ namespace Lab
         [System.NonSerialized] public bool busy;
         RenderTexture video;
         float closeAt, previous;
-        bool tested;
+        bool tested, lastFull;
+        FillStation last;
         Vector3 pedestal;
 
         // Both stations share the same cube. Recovery is local to a deck only
@@ -51,6 +52,7 @@ namespace Lab
             cube.body.isKinematic=false;
             cube.body.linearVelocity=cube.body.angularVelocity=Vector3.zero;
             cube.SetFill(0);
+            Narrator.Say("recall");
             if(target)target.Dock(cube);
             else
             {
@@ -63,6 +65,8 @@ namespace Lab
         public void Observe(FillStation station)
         {
             busy=true;
+            last=station;
+            lastFull=station.docked.fill>=station.Limit-.005f;
             observer.Focus(cube.transform,2.96f);
             player.hand.hud.idle.Progress();
             if(!video)
@@ -87,6 +91,7 @@ namespace Lab
             instrument.text=value;
             instrument.color=reading.color=opens?new Color(.34f,1,.81f):new Color(1,.67f,.3f);
             reading.text=previous>0?$"{value}     (было {previous:F1})":value;
+            if(!opens)Narrator.Say(last==low && lastFull?"vo_c1_low_station":previous>0 && energy/1000>previous?"vo_c1_better":"low");
             previous=energy/1000;
             closeAt=Time.time+2.6f;
             if(opens)StartCoroutine(PowerDip());
@@ -183,6 +188,7 @@ namespace Lab
             player.fallingThrough = true;
             player.hand.Drop();
             player.modal = true;
+            Narrator.Say("vo_c1_exit");
             StartCoroutine(Descend());
         }
         IEnumerator Descend()

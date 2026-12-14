@@ -45,6 +45,7 @@ namespace Lab
         System.Collections.IEnumerator Rail(bool swap){
             Vector3 a=first.position,b=second.position;
             if(swap){
+                LabAudio.PlayAt("transfer",first.position);
                 for(float t=0;t<1;t+=Time.deltaTime*1.35f){
                     float u=Mathf.SmoothStep(0,1,t);
                     first.position=Vector3.Lerp(a,b,u)+Vector3.up*(1.38f*Mathf.Sin(u*Mathf.PI));
@@ -55,6 +56,7 @@ namespace Lab
             }else{
                 first.isKinematic=second.isKinematic=false;
                 first.AddForce(Vector3.right*(first.mass*4.6f),ForceMode.Impulse);
+                LabAudio.PlayAt("cart",first.position);
                 observer.Focus(second.transform,2);
                 for(float t=0;t<2.2f;t+=Time.fixedDeltaTime){
                     yield return new WaitForFixedUpdate();
@@ -135,7 +137,7 @@ namespace Lab
             loaded=flying;flying=false;cube.isKinematic=loaded;
             cube.position=loaded?pad.position+Vector3.up*.42f:reset;cube.rotation=Quaternion.identity;
             if(!loaded)cube.linearVelocity=cube.angularVelocity=Vector3.zero;
-            Narrator.Say("fail");
+            if(loaded)Narrator.Say("fail");
         }
         void LateUpdate(){
             if(Time.timeScale==0)return;

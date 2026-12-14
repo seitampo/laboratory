@@ -8,6 +8,7 @@ namespace Lab
         float last;
         public void Progress() => last=Time.time;
         void OnEnable()=>Progress();
+        public float Since => Time.time-last;
         public string Current => Time.time-last>delay?message:"";
     }
 }

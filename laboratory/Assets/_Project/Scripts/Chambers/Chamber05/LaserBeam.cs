@@ -108,7 +108,7 @@ namespace Lab
             port.intensity=hit?2.6f:1.15f;
             if(gate.activeSelf)return;
             charge=hit?charge+dt:0;
-            if(charge>1.15f){gate.SetActive(true);door.Open();lamps.sharedMaterial=lit;Narrator.Say("success");}
+            if(charge>1.15f){LabAudio.PlayAt("charge",port.transform.position);gate.SetActive(true);door.Open();lamps.sharedMaterial=lit;Narrator.Say("success");}
         }
         void LateUpdate(){
             if(Time.timeScale==0||player.Inspecting)return;

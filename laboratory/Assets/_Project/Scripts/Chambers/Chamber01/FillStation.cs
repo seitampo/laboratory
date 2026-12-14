@@ -53,6 +53,7 @@ namespace Lab
             cube.body.position=transform.position+Vector3.up*.065f;
             cube.body.rotation=transform.rotation;
             Sfx.Play("lock");
+            Narrator.Say("vo_c1_station");
         }
 
         void Update()
@@ -80,6 +81,7 @@ namespace Lab
             if(!docked||moving)return;
             moving=true;
             lesson.Observe(this);
+            Narrator.Say("vo_c1_drop");
             StartCoroutine(Transfer(docked));
         }
 
@@ -120,9 +122,10 @@ namespace Lab
         {
             if(moving||!docked||docked.fill>=Limit)return;
             filling=Time.frameCount;
-            if(!spray.isPlaying){spray.Play();Sfx.Play("water");}
+            if(!spray.isPlaying){spray.Play();Sfx.Play("water");Narrator.Say("vo_c1_physics");}
             wheel.Rotate(Vector3.forward,150*Time.deltaTime,Space.Self);
             docked.SetFill(Mathf.Min(Limit,docked.fill+.2f*Time.deltaTime));
+            if(docked.fill>=Limit)Narrator.Say("vo_c1_tank_empty");
         }
     }
 }

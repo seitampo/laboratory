@@ -12,6 +12,7 @@ namespace Lab
         public Vector3 Rebound(Vector3 incoming)
         {
             impact=Time.time;
+            LabAudio.PlayAt("bounce",plate.position);
             if(angled)return new Vector3(incoming.x,6.15f,-5.9f);
             incoming.y=Mathf.Clamp(-incoming.y*.965f,5.88f,6.35f);
             return incoming;

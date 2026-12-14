@@ -28,7 +28,6 @@ namespace Lab
                 if (damage < cracks.Length) cracks[damage++].gameObject.SetActive(true);
                 dust.Emit(12);
                 if(joules>5000)player.Shake();
-                voice.Say("low","");
                 return;
             }
 

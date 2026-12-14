@@ -18,9 +18,10 @@ namespace Lab
             Close(true);
         }
 
-        public void Open() { open = true; lamp.sharedMaterial = green; }
+        public void Open() { if (!open) LabAudio.PlayAt("door_open", transform.position + Vector3.up * 1.5f); open = true; lamp.sharedMaterial = green; }
         public void Close(bool fast = false)
         {
+            if (open && !fast) LabAudio.PlayAt("door_close", transform.position + Vector3.up * 1.5f);
             open = false;
             lamp.sharedMaterial = red;
             if (fast) Slide(0);

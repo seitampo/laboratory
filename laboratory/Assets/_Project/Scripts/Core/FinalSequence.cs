@@ -97,6 +97,8 @@ namespace Lab
                 if(t>22.4f)player.fader.cover.alpha=Ease(22.4f,24.1f,t);
                 yield return null;
             }
+            // Hold the black screen until N.A.V.I. finishes the speech.
+            for(float wait=0;wait<8 && VoiceDirector.Speaking;wait+=Time.deltaTime)yield return null;
             PlayerPrefs.SetInt(Cycles,PlayerPrefs.GetInt(Cycles)+1);
             PlayerPrefs.Save();
             GameState.loop=true;

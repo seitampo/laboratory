@@ -329,8 +329,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.51}
   m_AnchorMax: {x: 0.5, y: 0.51}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1100, y: 120}
+  m_AnchoredPosition: {x: 0, y: -128}
+  m_SizeDelta: {x: 1100, y: 560}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &647097500
 MonoBehaviour:
@@ -352,7 +352,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041A\u043E\u043C\u0430\u043D\u0434\u0430 Laboratory \u0394    /    NIS GameJam 2026"
+  m_text: "<size=62%><color=#7FA7BC>\u0421\u041E\u0417\u0414\u0410\u0422\u0415\u041B\u0418</color></size>\n\u0416\u0430\u0441\u04B1\u043B\u0430\u043D \u0410\u0441\u0430\u043D\u04D9\u043B\u0456   \u00B7   \u041C\u04D9\u0434\u0435\u043D\u0438\u0435\u0442 \u041C\u0430\u043D\u0441\u0443\u0440\n<size=62%><color=#7FA7BC>\u0413\u0415\u0419\u041C\u0414\u0418\u0417\u0410\u0419\u041D</color></size>\n\u0416\u0430\u0441\u04B1\u043B\u0430\u043D \u0410\u0441\u0430\u043D\u04D9\u043B\u0456\n<size=62%><color=#7FA7BC>\u0414\u0418\u0417\u0410\u0419\u041D \u0423\u0420\u041E\u0412\u041D\u0415\u0419</color></size>\n\u041C\u04D9\u0434\u0435\u043D\u0438\u0435\u0442 \u041C\u0430\u043D\u0441\u0443\u0440\n<size=62%><color=#7FA7BC>\u041F\u0420\u041E\u0413\u0420\u0410\u041C\u041C\u0418\u0420\u041E\u0412\u0410\u041D\u0418\u0415</color></size>\n\u0416\u0430\u0441\u04B1\u043B\u0430\u043D \u0410\u0441\u0430\u043D\u04D9\u043B\u0456\n<size=62%><color=#7FA7BC>\u0425\u0423\u0414\u041E\u0416\u041D\u0418\u041A \u0418 3D-\u041C\u041E\u0414\u0415\u041B\u0418\u0420\u041E\u0412\u0410\u041D\u0418\u0415</color></size>\n\u041C\u04D9\u0434\u0435\u043D\u0438\u0435\u0442 \u041C\u0430\u043D\u0441\u0443\u0440\n<size=62%><color=#7FA7BC>\u0410\u041D\u0418\u041C\u0410\u0426\u0418\u042F</color></size>\n\u041C\u04D9\u0434\u0435\u043D\u0438\u0435\u0442 \u041C\u0430\u043D\u0441\u0443\u0440\n<size=62%><color=#7FA7BC>\u0417\u0412\u0423\u041A\u041E\u0412\u041E\u0419 \u0414\u0418\u0417\u0410\u0419\u041D</color></size>\n\u0416\u0430\u0441\u04B1\u043B\u0430\u043D \u0410\u0441\u0430\u043D\u04D9\u043B\u0456\n<size=62%><color=#7FA7BC>\u0421\u0426\u0415\u041D\u0410\u0420\u0418\u0419 \u0418 \u0413\u041E\u041B\u041E\u0421 N.A.V.I.</color></size>\n\u0416\u0430\u0441\u04B1\u043B\u0430\u043D \u0410\u0441\u0430\u043D\u04D9\u043B\u0456   \u00B7   \u041C\u04D9\u0434\u0435\u043D\u0438\u0435\u0442 \u041C\u0430\u043D\u0441\u0443\u0440\n<size=62%><color=#7FA7BC>\u0422\u0415\u0421\u0422\u0418\u0420\u041E\u0412\u0410\u041D\u0418\u0415</color></size>\n\u0416\u0430\u0441\u04B1\u043B\u0430\u043D \u0410\u0441\u0430\u043D\u04D9\u043B\u0456   \u00B7   \u041C\u04D9\u0434\u0435\u043D\u0438\u0435\u0442 \u041C\u0430\u043D\u0441\u0443\u0440"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 39fda01029ef4144cb78a41210690b49, type: 2}
   m_sharedMaterial: {fileID: -796174882161804547, guid: 39fda01029ef4144cb78a41210690b49, type: 2}
@@ -379,12 +379,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 44
-  m_fontSizeBase: 44
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 12
-  m_fontSizeMax: 44
+  m_fontSizeMax: 30
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -551,8 +551,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.24}
   m_AnchorMax: {x: 0.5, y: 0.24}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1100, y: 120}
+  m_AnchoredPosition: {x: 0, y: -271}
+  m_SizeDelta: {x: 1100, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1305248911
 MonoBehaviour:
@@ -574,7 +574,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Unity    Blender    Codex    Claude    ElevenLabs
+  m_text: "\u0421\u043F\u0430\u0441\u0438\u0431\u043E \u0437\u0430 \u0438\u0433\u0440\u0443."
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 0c87f89dcedbe1046a0e0c9d59d4dd66, type: 2}
   m_sharedMaterial: {fileID: -6416472312082730921, guid: 0c87f89dcedbe1046a0e0c9d59d4dd66, type: 2}

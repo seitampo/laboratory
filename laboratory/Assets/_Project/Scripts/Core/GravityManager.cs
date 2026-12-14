@@ -53,9 +53,13 @@ namespace Lab
             Refresh();
         }
         public Transform initialRack;
+        int poweredPorts=-1;
         public void Refresh()
         {
             bool power=field.cell;
+            int filled=0;foreach(var n in new[]{field,liftPort,lockA,lockB})if(n.cell)filled++;
+            if(poweredPorts>=0&&filled>poweredPorts)LabAudio.Play("power_on");else if(filled<poweredPorts)LabAudio.Play("release");
+            poweredPorts=filled;
             player.gravityScale=power && player.gravityDir.y<0 ? .37f:1;
             if(!power && player.gravityDir.y>0)player.TurnGravity(Vector3.down);
             reactor.intensity=power?30:3;
@@ -73,6 +77,7 @@ namespace Lab
             var rb=player.GetComponent<Rigidbody>();
             rb.linearVelocity=Vector3.zero;
             player.TurnGravity(inverted?Vector3.up:Vector3.down);
+            LabAudio.Play("gravity_flip");
             player.gravityScale=inverted?1:.37f;
             player.hand.hud.idle.Progress();
             observer.Focus(inverted?initialRack:liftPort.transform,2);
