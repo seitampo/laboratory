@@ -50,7 +50,7 @@ namespace Lab.Editor
             Collider(prism,new(.82f,.38f,.64f),new(0,.32f,0));
             l.prism=Collider(prism,new(.8f,.49f,.5f),new(0,.83f,0));
             l.relay=ModelAt("Chamber05/LaserReceiver",new(-3,.035f,-2),180).transform;
-            l.photocell=Collider(l.relay.gameObject,new(.81f,.64f,.21f),Vector3.up*.8f,true);
+            l.photocell=Collider(l.relay.gameObject,new(.42f,.64f,.21f),Vector3.up*.8f,true);
             l.relayLamp=Find(l.relay.gameObject,"IndicatorLights").GetComponent<Renderer>();
             l.relayLamp.sharedMaterial=palette["Lamp"];Record(l.relayLamp);
             var rec=ModelAt("Chamber05/LaserReceiver",new(-3.36f,.035f,9.41f),180);
@@ -111,6 +111,16 @@ namespace Lab.Editor
             Label(room,"05",new(2.86f,5.01f,-1.54f),1.52f,Color.white);
             Box("Hood",new(2.86f,4.75f,-1.41f),new(3.76f,4.11f,.2f),"Naval",room);
             Label(room,"n = 1.33",new(2.86f,3.55f,-1.54f),.25f,Color.cyan);
+            // Off-axis optical bench. The dry path through the first slit misses the second.
+            for(int side=-1;side<=1;side+=2){
+                Box("Collimator jaw",new(-3.01f+.497f*side,.82f,2.08f),new(.704f,.69f,.18f),"Naval",room,true);
+                Box("First slit",new(-3.01f+.163f*side,.83f,1.978f),new(.031f,.53f,.028f),"CyanGlow",room);
+                Box("Guide foot",new(-3.01f+.65f*side,.24f,2.08f),new(.15f,.48f,.27f),"Steel",room,true);
+                Box("Guide rail",new(-3.16f+side*.76f,.017f,4.68f),new(.038f,.028f,5.26f),"Amber",room);
+            }
+            Box("Collimator crossbar",new(-3.01f,1.18f,2.08f),new(1.77f,.092f,.21f),"Steel",room,true);
+            Box("Collimator base",new(-3.01f,.466f,2.08f),new(1.76f,.09f,.21f),"Steel",room,true);
+            Glow(new(-3,2.48f,1.92f),"Lamp",3,4);
             Box("Port left",new(-4.72f,1.02f,7.4f),new(2.3f,2.05f,.29f),"Naval",room,true);
             Box("Port right",new(-2.02f,1.02f,7.4f),new(2.28f,2.05f,.29f),"Naval",room,true);
             Box("Port sill",new(-3.36f,.28f,7.4f),new(.43f,.56f,.29f),"Steel",room,true);
@@ -147,6 +157,7 @@ namespace Lab.Editor
             Box("Sill",new(6.09f,2.89f,5.86f),new(3.68f,1,.21f),"Naval",room,true);
             Box("Ceiling",new(6.02f,5.64f,7.4f),new(3.88f,.28f,3.51f),"Dark",room);
             foreach(float x in new[]{4.31f,6.05f,7.8f})Box("Frame",new(x,4,5.86f),new(.1f,3.3f,.21f),"Steel",room);
+            Box("Writing ledge",new(6.05f,3.345f,5.535f),new(3.43f,.112f,.48f),"WallPanel",room,true);
             Box("Desk",new(6,3.17f,6.5f),new(3.26f,.12f,.87f),"WallPanel",room);
             foreach(float x in new[]{5.17f,6.85f}){
                 Box("Pedestal",new(x,2.81f,6.5f),new(.44f,.77f,.64f),"Steel",room);

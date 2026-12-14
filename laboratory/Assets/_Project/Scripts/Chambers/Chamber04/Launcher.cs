@@ -6,12 +6,16 @@ namespace Lab
     {
         public PlayerController player;
         public Rigidbody cube,first,second;
-        public Transform arm,pad,shutter,hatch;
-        public GameObject gate,panel;
+        public Transform arm,pad,shutter,hatch,shieldView;
+        public GameObject gate,panel,caption;
         public Renderer contact,target;
         public Material lit;
         public Door door;
-        public LineRenderer arc;
+        public LineRenderer arc,impact;
+        public Material blockedInk,clearInk;
+        readonly RaycastHit[] cast=new RaycastHit[12];
+        float oldNear,oldSize,oldFar;
+        bool oldOrtho;
         public TMPro.TMP_Text readout,display,keys;
         public UnityEngine.UI.Slider angle,speed;
         public ParticleSystem wind;
@@ -79,9 +83,17 @@ namespace Lab
         }
         void Edit(bool value){
             if(value==editing)return;
-            if(value){localEye=player.view.localPosition;look=player.view.localRotation;player.hand.Drop();}
-            else{player.view.localPosition=localEye;player.view.localRotation=look;}
-            player.modal=editing=value;frame=Time.frameCount;panel.SetActive(value);
+            if(value){
+                localEye=player.view.localPosition;look=player.view.localRotation;player.hand.Drop();
+                oldFar=cam.farClipPlane;oldNear=cam.nearClipPlane;oldSize=cam.orthographicSize;oldOrtho=cam.orthographic;
+                cam.orthographic=true;cam.nearClipPlane=.3f;cam.farClipPlane=10;
+            }
+            else{
+                player.view.localPosition=localEye;player.view.localRotation=look;
+                cam.orthographic=oldOrtho;cam.farClipPlane=oldFar;cam.nearClipPlane=oldNear;cam.orthographicSize=oldSize;
+                impact.enabled=arc.enabled=false;
+            }
+            player.modal=editing=value;frame=Time.frameCount;panel.SetActive(value);caption.SetActive(value);
             player.hand.hud.prompt="";player.hand.hud.ring.enabled=!value;
             Cursor.visible=value;Cursor.lockState=value?CursorLockMode.None:CursorLockMode.Locked;
         }
@@ -130,10 +142,10 @@ namespace Lab
             if(ready)hatch.position=Vector3.MoveTowards(hatch.position,new(5.25f,4,-12),Time.deltaTime*3);
             if(won)shutter.position=Vector3.MoveTowards(shutter.position,Vector3.up*8,Time.deltaTime*3.8f);
             var k=Keyboard.current;
-            if(!ready||player.Inspecting||k==null)return;
+            if(!ready||player.Inspecting)return;
             if(editing){
-                player.view.SetPositionAndRotation(new(-.55f,2.38f,-10.9f),Quaternion.Euler(5,3,0));
-                if(Time.frameCount!=frame&&(k.eKey.wasPressedThisFrame||k.escapeKey.wasPressedThisFrame))Edit(false);
+                player.hand.hud.prompt="";
+                if(k!=null&&Time.frameCount!=frame&&(k.eKey.wasPressedThisFrame||k.escapeKey.wasPressedThisFrame))Edit(false);
             }
             if(!travel&&!flying&&!editing){
                 if(won&&OnPad(player.transform.position))player.hand.hud.prompt="F   /   Перелёт";
@@ -141,8 +153,8 @@ namespace Lab
                 else if(!won&&player.hand.Held==cube)player.hand.hud.prompt="ЛКМ   Поставить груз     R   Вернуть";
                 else if(!won&&cube.position.z>-6)player.hand.hud.prompt="R   /   Вернуть груз";
             }
-            if(k.fKey.wasPressedThisFrame)Fire();
-            if(!won&&(k.rKey.wasPressedThisFrame||cube.position.y<-2))ResetCargo();
+            if(k?.fKey.wasPressedThisFrame==true)Fire();
+            if(!won&&(k?.rKey.wasPressedThisFrame==true||cube.position.y<-2))ResetCargo();
             float stroke=(travel||flying)?Mathf.Clamp01(elapsed*9)*Mathf.Clamp01((.85f-elapsed)*3):0;
             arm.localRotation=Quaternion.Euler(0,0,-Alpha*stroke);
             float mass=won?70:loaded||flying?cube.mass:0;
@@ -151,13 +163,45 @@ namespace Lab
             arc.enabled=editing;
             if(!editing)return;
             keys.text=won?"E   Закрыть и встать на платформу":loaded?"E   Закрыть                F   Пуск груза":"E   Закрыть       Платформа пуста";
-            if(k.leftArrowKey.wasPressedThisFrame)angle.value--;
-            if(k.rightArrowKey.wasPressedThisFrame)angle.value++;
-            if(k.upArrowKey.wasPressedThisFrame)speed.value++;
-            if(k.downArrowKey.wasPressedThisFrame)speed.value--;
-            for(int i=0;i<arc.positionCount;i++){
-                float t=i*.014f;
-                arc.SetPosition(i,pad.position+Vector3.up*(won?.04f:.42f)+Velocity*t+Physics.gravity*(t*(t+Time.fixedDeltaTime)*.5f));}
+            if(k?.leftArrowKey.wasPressedThisFrame==true)angle.value--;
+            if(k?.rightArrowKey.wasPressedThisFrame==true)angle.value++;
+            if(k?.upArrowKey.wasPressedThisFrame==true)speed.value++;
+            if(k?.downArrowKey.wasPressedThisFrame==true)speed.value--;
+            DrawFlight();
+        }
+
+        // Predict the centre of the load with the same fixed step as the rigidbody.
+        void DrawFlight(){
+            Vector3 half=won?new(.31f,.9f,.31f):Vector3.one*.39f;
+            Vector3 point=pad.position+Vector3.up*(won?.94f:.42f),v=Velocity;
+            float dt=Time.fixedDeltaTime,peak=point.y;
+            arc.positionCount=1;arc.SetPosition(0,point);
+            bool onTarget=false;
+            for(int i=1;i<=Mathf.CeilToInt(4/dt);i++){
+                v+=Physics.gravity*dt;
+                float length=v.magnitude*dt;
+                int n=Physics.BoxCastNonAlloc(point,half,v.normalized,cast,Quaternion.identity,length,~0,QueryTriggerInteraction.Ignore);
+                bool stop=false;
+                for(int j=0;j<n;j++){
+                    var h=cast[j];
+                    if(h.rigidbody==cube||h.collider.transform.IsChildOf(player.transform)||h.distance>length)continue;
+                    length=h.distance;stop=true;onTarget=h.collider.gameObject==target.gameObject;
+                }
+                point+=v.normalized*length;peak=Mathf.Max(peak,point.y);
+                arc.positionCount=i+1;arc.SetPosition(i,point);
+                if(stop||point.y< -1.25f||point.z>10.86f)break;
+            }
+            float height=Mathf.Max(Mathf.Max(10.9f/cam.aspect,5.7f),(peak+.88f)/1.28f);
+            cam.orthographicSize=height;
+            shieldView.localPosition=shutter.position;
+            player.view.SetPositionAndRotation(new(36,.293f*height,.53f),Quaternion.Euler(0,-90,0));
+            arc.transform.localPosition=Vector3.right*.27f;
+            impact.enabled=true;
+            impact.sharedMaterial=onTarget?clearInk:blockedInk;
+            for(int j=0;j<impact.positionCount;j++){
+                float a=j*2*Mathf.PI/impact.positionCount;
+                impact.SetPosition(j,point+new Vector3(.48f,.21f*Mathf.Cos(a),.21f*Mathf.Sin(a)));
+            }
         }
     }
 }

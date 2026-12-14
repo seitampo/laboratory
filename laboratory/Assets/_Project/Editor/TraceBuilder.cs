@@ -117,7 +117,7 @@ namespace Lab.Editor
                     Cut("04.loop",1,1,new(6.867f,.93f,9),new(0,90,8),.76f,.78f);
                     break;
                 case 5:
-                    Cut("05.glass",2,1,new(5.18f,3.91f,5.786f),new(0,0,1),1.53f,1.36f,.69f);
+                    Cut("05.glass",2,1,new(5.36f,3.408f,5.52f),new(90,0,2),1.12f,.84f,.94f);
                     Cut("05.watched",2,2,new(2.83f,1.39f,-1.23f),new(0,180,5),1.53f,1.14f,.36f);
                     break;
                 case 6:

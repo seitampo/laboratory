@@ -61,7 +61,7 @@ namespace Lab
                     for(int j=1;j<=3;j++)Trace(j,end+d*.015f,Quaternion.Euler(0,(j-1)*16,0)*d);
                     break;
                 }
-                if(best.collider==receiver){if(channel==1){hit=true;through=wet;}break;}
+                if(best.collider==receiver){if(channel==1&&wet){hit=through=true;}break;}
                 if(best.collider==water){
                     var inside=Bend(d,best.normal,1/1.33f);
                     if(!water.Raycast(new Ray(end+inside*4,-inside),out var exit,4))break;
@@ -81,7 +81,6 @@ namespace Lab
             }
             var next=Vector3.MoveTowards(carriage.position,new(destination,0,4),dt*1.7f);
             if(next!=carriage.position){
-                var delta=next-carriage.position;
                 bool free=true;
                 foreach(var c in Physics.OverlapBox(next+Vector3.up*.86f,new(1,.76f,.50f),carriage.rotation,~0,QueryTriggerInteraction.Ignore))
                     if(!c.transform.IsChildOf(carriage)){free=false;break;}

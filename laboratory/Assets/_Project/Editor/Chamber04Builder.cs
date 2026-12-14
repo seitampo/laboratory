@@ -87,9 +87,7 @@ namespace Lab.Editor
             l.angle=Control(.765f,15,65,42);l.speed=Control(.59f,16,40,23);
             screen.gameObject.SetActive(false);
             l.keys=screen.Find("Keys").GetComponent<TMPro.TMP_Text>();
-            l.arc=Obj("Trajectory",room,Vector3.zero).AddComponent<LineRenderer>();
-            l.arc.positionCount=38;l.arc.widthMultiplier=.029f;l.arc.sharedMaterial=palette["CyanGlow"];l.arc.enabled=false;
-            l.arc.widthCurve=AnimationCurve.Linear(0,1,1,.04f);
+            BallisticDisplay(l);
             var machine=ModelAt("Chamber04/Catapult",new(0,-.35f,-7.95f),90);
             l.arm=Find(machine,"Arm");var deck=Find(machine,"Platform");
             deck.localRotation=Quaternion.identity;deck.localPosition=new(-1.9f,.15f,0);Record(deck);
@@ -121,6 +119,53 @@ namespace Lab.Editor
             Label(room,"15,6 м",new(0,-.37f,5.91f),.24f,Color.white);
             Box("Range",new(0,-.37f,5.95f),new(1.68f,.53f,.05f),"Naval",room);
             RailBench(l);Gantry(l);End();
+        }
+        void BallisticDisplay(Launcher l){
+            Material Ink04(string id,Color color){
+                var m=Mat(id,"FFFFFF");
+                m.shader=Shader.Find("Universal Render Pipeline/Unlit");
+                m.SetColor("_BaseColor",color);EditorUtility.SetDirty(m);
+                return m;
+            }
+            Ink04("ScopeGround",new(.055f,.102f,.145f));
+            Ink04("ScopeGrid",new(.136f,.213f,.271f));
+            Ink04("ScopeFill",new(.26f,.368f,.436f));
+            var blue=Ink04("ScopeRay",new(.065f,1.56f,2.15f));
+            l.blockedInk=Ink04("ScopeAmber",new(2.2f,.48f,.035f));
+            l.clearInk=Ink04("ScopeGreen",new(.03f,2.2f,.55f));
+            // Isolated elevation drawing outside the hall, in the same metre coordinates.
+            var chart=Obj("Elevation display",room,new(30,0,0)).transform;
+            l.caption=chart.gameObject;
+            Box("Canvas",new(-1,4,0),new(.05f,100,200),"ScopeGround",chart);
+            for(int z=-17;z<=17;z++)
+                Box("Grid",new(-.9f,6,z),new(.025f,26,.024f),"ScopeGrid",chart);
+            for(int y=-6;y<=19;y++)
+                Box("Grid",new(-.88f,y,0),new(.025f,.024f,35),"ScopeGrid",chart);
+            Box("Floor",new(-.76f,0,0),new(.02f,.027f,35),"ScopeFill",chart);
+            for(int s=-1;s<=1;s+=2){
+                Box("Deck",new(-.46f,-.23f,11.5f*s),new(.1f,.46f,11),"ScopeFill",chart);
+                Box("Edge",new(-.38f,-.019f,11.5f*s),new(.09f,.037f,11),"ScopeRay",chart);
+            }
+            Box("Launch",new(0,.245f,-7.3f),new(.12f,.49f,1.6f),"ScopeFill",chart);
+            Box("Bed",new(.12f,.49f,-7.3f),new(.09f,.064f,1.6f),"ScopeRay",chart);
+            Box("Payload",new(.11f,.91f,-7.3f),new(.08f,.78f,.78f),"ScopeAmber",chart);
+            Box("Sensor",new(.12f,.078f,8.35f),new(.1f,.155f,2.7f),"ScopeAmber",chart);
+            for(int s=-1;s<=1;s+=2)
+                Box("Gate",new(.15f,.21f,8.35f+s*1.35f),new(.085f,.42f,.051f),"ScopeAmber",chart);
+            Label(chart,"СТАРТ",new(.2f,-.78f,-7.3f),.28f,new(.61f,.84f,1),-90);
+            Label(chart,"ПРИЁМНИК",new(.2f,-.78f,8.35f),.28f,new(1,.77f,.44f),-90);
+            Label(chart,"15,6 м",new(.2f,-1.44f,8.35f),.205f,Color.white,-90);
+            l.shieldView=Obj("Shutter section",chart,Vector3.zero).transform;
+            Box("Screen",new(-.35f,2.42f,0),new(.1f,4.84f,.56f),"ScopeFill",l.shieldView);
+            for(int i=0;i<12;i++)
+                Box("Hatch",new(-.23f,.24f+i*.389f,0),new(.03f,.072f,.51f),"ScopeGrid",l.shieldView).transform.Rotate(34,0,0);
+            Box("Limit",new(-.12f,.033f,0),new(.077f,.073f,.74f),"ScopeAmber",l.shieldView);
+            Label(l.shieldView,"ЗАСЛОНКА",new(.03f,1.62f,1.78f),.205f,new(.65f,.8f,.91f),-90);
+            l.arc=Obj("Trajectory",chart,Vector3.zero).AddComponent<LineRenderer>();
+            l.arc.useWorldSpace=false;l.arc.positionCount=0;l.arc.widthMultiplier=.054f;l.arc.sharedMaterial=blue;
+            l.impact=Obj("First contact",chart,Vector3.zero).AddComponent<LineRenderer>();
+            l.impact.useWorldSpace=false;l.impact.loop=true;l.impact.positionCount=32;l.impact.widthMultiplier=.071f;
+            chart.gameObject.SetActive(false);
         }
         void RailBench(Launcher l){
             Box("Partition",new(-1.77f,3.03f,-12),new(10.46f,6.15f,.42f),"Naval",room,true);

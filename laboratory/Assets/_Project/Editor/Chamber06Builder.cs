@@ -51,7 +51,10 @@ namespace Lab.Editor
             emergency06.Add(Box("Emergency diode",at,new(.085f,.036f,.086f),"EchoPilot",room).GetComponent<Renderer>());
         }
         void Room06(){
-            var eye=Hall(6,10,18,new(0,.06f,-15.9f),"ЭХО","ЛКМ сканирует перед вами. ПКМ покажет весь пролёт. Ищите спуск по краям шахты.");
+            var eye=Hall(6,10,18,new(0,.06f,-15.9f),"ЭХО","Удерживайте ЛКМ и ведите лучом вдоль перил.");
+            eye.transform.position=new(0,5.1f,-3.9f);eye.head.localScale*=1.38f;Record(eye.transform,eye.head);
+            foreach(var post in room.Cast<Transform>().Where(t=>t.name=="Drop rail"))
+                post.position=new(2.16f*Mathf.Sign(post.position.x-3.65f),9.35f,-3.9f);
             var signal=Mat("EchoPilot","FF321C");
             signal.shader=Shader.Find("Universal Render Pipeline/Unlit");
             signal.SetColor("_BaseColor",new Color(3.25f,.048f,.012f));
@@ -111,11 +114,18 @@ namespace Lab.Editor
             Label(room,"ПИТАНИЕ",new(-3.62f,2.12f,11.04f),.21f,Color.white);
             l.nosings=room.Cast<Transform>().Where(t=>t.name=="Nosing").ToArray();
             l.steel=steel06.ToArray();l.glass=glass06.ToArray();l.beacons=emergency06.ToArray();
-            l.hud=UI(Plate(player.hand.hud.transform,"Rangefinder",.925f,525,46),"Scan",new(506,43),.5f,mono,18);
+            l.hud=UI(Plate(player.hand.hud.transform,"Rangefinder",.925f,286,42),"Scan",new(270,39),.5f,mono,18);
             l.black=Mat("EchoBlack","000000");l.black.shader=Shader.Find("Universal Render Pipeline/Unlit");
             var echo=Mat("EchoReturn","FFFFFF");echo.shader=Shader.Find("Laboratory/Echo");
             l.dots=Obj("Fan",room,Vector3.zero).AddComponent<EchoCloud>();l.dots.echo=echo;
-            l.ring=Obj("Pulse",room,Vector3.zero).AddComponent<EchoCloud>();l.ring.echo=echo;
+            var iris=Mat("Watching","FFFFFF");
+            iris.shader=Shader.Find("Universal Render Pipeline/Unlit");
+            iris.SetColor("_BaseColor",new Color(.04f,2.36f,3.65f));
+            l.eyeLight=iris;
+            var rim=Mat("OpticEdge","FFFFFF");
+            rim.shader=Shader.Find("Universal Render Pipeline/Unlit");
+            rim.SetColor("_BaseColor",new Color(.018f,.16f,.26f));
+            l.edgeLight=rim;
             var scratch=Mat("Afterimage1","FFFFFF");
             scratch.shader=Shader.Find("Laboratory/EchoEtching");
             scratch.renderQueue=3050;
