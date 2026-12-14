@@ -62,6 +62,20 @@ namespace Lab
                 Cursor.visible=true;
                 Time.timeScale=1;
                 ApplyDisplay();
+                int count=Mathf.Min(20,PlayerPrefs.GetInt(FinalSequence.Cycles));
+                for(int i=0;i<count;i++)
+                {
+                    var scratch=new GameObject("Cycle",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+                    scratch.raycastTarget=false;
+                    scratch.color=new Color(.71f,.83f,.84f,.52f);
+                    var r=scratch.rectTransform;
+                    r.SetParent(logo,false);
+                    r.anchorMax=r.anchorMin=Vector2.right;
+                    bool cross=i%5==4;
+                    r.sizeDelta=new(1.7f,cross?29:19+i%3);
+                    r.anchoredPosition=new(-9-38*(i/5)-(cross?8:5*i),-23);
+                    r.localRotation=Quaternion.Euler(0,0,cross?-56:-9+i%4*4);
+                }
                 Show(Home);
                 StartCoroutine(Reveal());
             }

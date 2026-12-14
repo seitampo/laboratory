@@ -150,18 +150,28 @@ namespace Lab
             player.hand.hud.ring.transform.parent.Find("Dot").gameObject.SetActive(false);
             player.hand.hud.ring.gameObject.SetActive(false);
             var body=player.GetComponent<Rigidbody>();
-            body.position=returnPose.position;
-            body.rotation=returnPose.rotation;
-            Narrator.Say("vo_loop_welcome");
-            yield return new WaitForSeconds(2.2f);
-            tally.gameObject.SetActive(true);
-            for(float t=0;t<1;t+=Time.deltaTime/.46f)
+            var view=player.view;
+            var lens=view.GetComponent<Camera>();
+            var start=view.rotation;
+            float original=lens.fieldOfView;
+            body.isKinematic=true;
+            var spawn=body.position;
+            for(float t=0;t<8.5f;t+=Time.deltaTime)
             {
-                tally.localScale=new(1,Mathf.SmoothStep(.01f,1,t),1);
+                float wake=Mathf.SmoothStep(0,1,Mathf.Clamp01(t/2.65f));
+                float turn=Mathf.SmoothStep(0,1,Mathf.Clamp01((t-2.8f)/3.3f));
+                var at=Vector3.Lerp(spawn,returnPose.position,turn)+Vector3.up*Mathf.Lerp(.74f,1.65f,wake);
+                var forward=start*Quaternion.Euler(32*(1-wake),0,-8*(1-wake));
+                var target=Quaternion.LookRotation(tally.parent.position-at);
+                view.SetPositionAndRotation(at,Quaternion.Slerp(forward,target,turn));
+                lens.fieldOfView=Mathf.Lerp(original,39,turn);
+                if(t>=6.15f&&!tally.gameObject.activeSelf){
+                    tally.gameObject.SetActive(true);
+                    Narrator.Say("vo_loop_welcome");
+                }
+                tally.localScale=new(1,Mathf.SmoothStep(.01f,1,Mathf.Clamp01((t-6.15f)/.48f)),1);
                 yield return null;
             }
-            tally.localScale=Vector3.one;
-            yield return new WaitForSeconds(3.34f);
             GameState.loop=false;
             player.fader.Transition(()=>UnityEngine.SceneManagement.SceneManager.LoadScene("Credits"));
         }

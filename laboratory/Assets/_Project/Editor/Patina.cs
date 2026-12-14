@@ -258,6 +258,7 @@ namespace Lab.Editor
             // Uneven hand-cut capitals. Each retraced stroke picks up a little more paint.
             static readonly Dictionary<char,float[][]> shapes=new()
             {
+                ['Ж']=new float[][]{new float[]{0,0,7,10},new float[]{4,0,3,10},new float[]{7,0,0,10}},
                 ['Я']=new float[][]{new float[]{6,10,6,0,2,0,0,3,2,5,6,5},new float[]{4,5,0,10}},
                 ['Л']=new float[][]{new float[]{0,10,2,8,3,0,6,0,6,10}},
                 ['А']=new float[][]{new float[]{0,10,4,0,6,10},new float[]{1,6,5,6}},

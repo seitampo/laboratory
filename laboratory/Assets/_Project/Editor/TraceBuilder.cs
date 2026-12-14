@@ -128,8 +128,10 @@ namespace Lab.Editor
                     Cut("06.hand",3,0,new(-6.352f,1.27f,9.89f),new(0,-90,-2),1.53f,1.22f);
                     break;
                 case 8:
-                    Cut("finale.exit",3,1,new(-4.867f,.92f,-3),new(0,-90,-4),1.27f,.95f);
-                    Cut("finale.until",3,2,new(3.84f,1.38f,-5.867f),new(0,180,2),1.28f,1.01f);
+                    var message=Finish("Believed",FinishMap("Believed",640,158,
+                        m=>m.Message("Я ТОЖЕ ПОВЕРИЛ",new(.062f,.042f,.029f,.92f))),null,true);
+                    var note=Print(root,"Seat carving",new(-3.85f,.516f,-.84f),new(1.1f,.257f),new(90,-90,0),message);
+                    note.gameObject.AddComponent<Inscription>();
                     break;
             }
         }

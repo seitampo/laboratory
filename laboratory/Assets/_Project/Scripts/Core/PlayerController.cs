@@ -180,6 +180,7 @@ namespace Lab
 
         void FixedUpdate()
         {
+            if(body.isKinematic)return;
             if(inFlight){body.AddForce(gravityDir*9.81f,ForceMode.Acceleration);return;}
             if (body.position.y < -10 && !fallingThrough) { Respawn(); return; }
             Vector3 up = -gravityDir.normalized;

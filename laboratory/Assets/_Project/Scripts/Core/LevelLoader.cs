@@ -12,7 +12,7 @@ namespace Lab
         void Start()
         {
             string scene=SceneManager.GetActiveScene().name;
-            if(scene.StartsWith("Chamber")) { PlayerPrefs.SetString("lastChamber",scene);PlayerPrefs.SetInt("opened",Mathf.Max(PlayerPrefs.GetInt("opened",1),SceneManager.GetActiveScene().buildIndex));PlayerPrefs.Save(); }
+            if(!GameState.loop && scene.StartsWith("Chamber")) { PlayerPrefs.SetString("lastChamber",scene);PlayerPrefs.SetInt("opened",Mathf.Max(PlayerPrefs.GetInt("opened",1),SceneManager.GetActiveScene().buildIndex));PlayerPrefs.Save(); }
         }
         public void LoadNext()
         {
