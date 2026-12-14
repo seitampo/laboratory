@@ -172,7 +172,7 @@ namespace Lab
             foreach(var p in new[]{g.field,g.liftPort,g.lockA,g.lockB})if(p.cell)filled++;
             if(ports>=0 && filled>ports)
             {
-                if(g.field.cell && !fired.Contains("vo_c2_physics")){Once("vo_c2_physics");Once("vo_c2_weak");}
+                if(g.field.cell && !fired.Contains("vo_c2_physics"))Once("vo_c2_physics");
                 else Once("vo_c2_socket");
             }
             ports=filled;

@@ -145,9 +145,11 @@ namespace Lab
                         // After a finished cycle the loop lines replace the intro.
                         if(cycles>=3)return new[]{"vo_loop_wake_3plus","vo_loop_wake_02","vo_c1_enter"};
                         if(cycles>0)return new[]{"vo_loop_wake","vo_loop_wake_02","vo_c1_enter"};
-                        return new[]{"vo_intro_wake","vo_intro_who","vo_intro_where","vo_intro_rules","vo_intro_start","vo_c1_enter"};
+                        return new[]{"vo_intro_wake","vo_c1_enter"};
                     }
                     if(key=="hint")return new[]{"vo_c1_idle_01"};
+                    // The entry line already explains E = m·g·h.
+                    if(key=="vo_c1_physics")return null;
                     if(key=="low")return Cycle(key,"vo_c1_low_01","vo_c1_low_02","vo_c1_low_03");
                     if(key=="break")return new[]{"!vo_c1_success"};
                     break;
@@ -222,7 +224,7 @@ namespace Lab
         {
             if(id.StartsWith("vo_loop_slip")||id=="vo_loop_fast")return true;
             if(!(id.StartsWith("vo_c1_")||id.StartsWith("vo_c2_")||id.StartsWith("vo_c3_")||id.StartsWith("vo_c4_")||id.StartsWith("vo_c5_")||id.StartsWith("vo_c6_")))return false;
-            foreach(var keep in new[]{"_enter","_exit","_success","_unlock","_lights_","_idle_","_cargo_hit","_low","_recall","_better","_station","_drop","_monitor","_hole"})
+            foreach(var keep in new[]{"_enter","_exit","_success","_unlock","_lights_","_idle_","_cargo_hit","_low","_recall","_better","_station","_drop","_monitor","_hole","_physics","_invert"})
                 if(id.Contains(keep))return false;
             return true;
         }
